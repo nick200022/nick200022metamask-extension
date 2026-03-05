@@ -437,6 +437,7 @@ import {
 import { MessengerSubscriptions } from './lib/MessengerSubscriptions';
 import { ProfileMetricsControllerInit } from './controller-init/profile-metrics-controller-init';
 import { ProfileMetricsServiceInit } from './controller-init/profile-metrics-service-init';
+import { getTempoExtraParamsForChain } from './lib/transaction/tempo-tx-utils';
 
 export const METAMASK_CONTROLLER_EVENTS = {
   // Fired after state changes that impact the extension badge (unapproved msg count)
@@ -1058,6 +1059,8 @@ export default class MetamaskController extends EventEmitter {
                 }),
               isAuxiliaryFundsSupported: (chainId) =>
                 ALLOWED_BRIDGE_CHAIN_IDS.includes(chainId),
+              getChainSpecificExtraParams: (chainId) =>
+                getTempoExtraParamsForChain(chainId),
             },
             this.controllerMessenger,
           ),
