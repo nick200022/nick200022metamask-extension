@@ -22,13 +22,19 @@ export function TransactionDetailsAccountRow() {
 
   const accountName = getAccountName(internalAccounts, from);
 
+  const displayName = accountName ?? from;
+
+  if (!displayName) {
+    return null;
+  }
+
   return (
     <TransactionDetailsRow
       label={t('account')}
       data-testid="transaction-details-account-row"
     >
       <Text variant={TextVariant.bodyMd} color={TextColor.textAlternative}>
-        {accountName ?? from}
+        {displayName}
       </Text>
     </TransactionDetailsRow>
   );
