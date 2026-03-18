@@ -241,7 +241,6 @@
       "theme": "os",
       "use4ByteResolution": true,
       "useAddressBarEnsResolution": true,
-      "useBlockie": false,
       "useCurrencyRateCheck": true,
       "useExternalNameSources": "boolean",
       "useExternalServices": "boolean",
@@ -313,5 +312,5 @@
     },
     "config": "object"
   },
-  "meta": { "storageKind": "split", "version": 198 }
+  "meta": { "storageKind": "split", "version": 199 }
 }
