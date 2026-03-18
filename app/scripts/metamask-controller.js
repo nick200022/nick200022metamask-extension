@@ -360,6 +360,7 @@ import { DelegationControllerInit } from './controller-init/delegation/delegatio
 import { isRelaySupported } from './lib/transaction/transaction-relay';
 import { openUpdateTabAndReload } from './lib/open-update-tab-and-reload';
 import { AccountTreeControllerInit } from './controller-init/accounts/account-tree-controller-init';
+import { CashAccountServiceInit } from './controller-init/accounts/cash-account-service-init';
 import { MultichainAccountServiceInit } from './controller-init/multichain/multichain-account-service-init';
 import {
   OAuthServiceInit,
@@ -647,6 +648,7 @@ export default class MetamaskController extends EventEmitter {
       MultichainBalancesController: MultichainBalancesControllerInit,
       MultichainTransactionsController: MultichainTransactionsControllerInit,
       MultichainAccountService: MultichainAccountServiceInit,
+      CashAccountService: CashAccountServiceInit,
       MultichainRouter: MultichainRouterInit,
       AuthenticationController: AuthenticationControllerInit,
       UserStorageController: UserStorageControllerInit,
@@ -753,6 +755,7 @@ export default class MetamaskController extends EventEmitter {
     this.multichainAssetsRatesController =
       controllersByName.MultichainAssetsRatesController;
     this.multichainAccountService = controllersByName.MultichainAccountService;
+    this.cashAccountService = controllersByName.CashAccountService;
     this.tokenBalancesController = controllersByName.TokenBalancesController;
     this.staticAssetsController = controllersByName.StaticAssetsController;
     this.tokenListController = controllersByName.TokenListController;
@@ -2882,6 +2885,14 @@ export default class MetamaskController extends EventEmitter {
         if (this.multichainAccountService) {
           await this.multichainAccountService.alignWallets();
         }
+      },
+
+      // CashAccountService
+      createCashAccount: async () => {
+        // We always use the first listed keyring as the entropy source for the cash account.
+        const entropySource =
+          this.keyringController.state.keyrings[0]?.metadata.id;
+        return await this.cashAccountService.createCashAccount(entropySource);
       },
 
       // AssetsContractController

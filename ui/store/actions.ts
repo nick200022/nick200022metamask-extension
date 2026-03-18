@@ -2589,6 +2589,26 @@ export function setSelectedMultichainAccount(
 }
 
 /**
+ * Create a cash account for the first wallet.
+ */
+export function createCashAccount(): ThunkAction<
+  void,
+  MetaMaskReduxState,
+  unknown,
+  AnyAction
+> {
+  return async (dispatch: MetaMaskReduxDispatch) => {
+    log.debug(`background.createCashAccount`);
+    try {
+      await submitRequestToBackground('createCashAccount');
+      await forceUpdateMetamaskState(dispatch);
+    } catch (error) {
+      logErrorWithMessage(error);
+    }
+  };
+}
+
+/**
  * Create a new multichain account.
  *
  * @param walletId - ID of a wallet.
