@@ -12,7 +12,9 @@ import {
 } from '../../shared/lib/selectors/assets-migration';
 import {
   getGasEstimateType,
+  getGasEstimateTypeByChainId,
   getGasFeeEstimates,
+  getGasFeeEstimatesByChainId,
   getNativeCurrency,
 } from '../ducks/metamask/metamask';
 import {
@@ -29,10 +31,14 @@ import {
   sumHexes,
 } from '../../shared/lib/conversion.utils';
 import { getProviderConfig } from '../../shared/lib/selectors/networks';
-import { getAveragePriceEstimateInHexWEI } from './custom-gas';
+import {
+  getAveragePriceEstimateInHexWEI,
+  getAveragePriceEstimateInHexWEIByChainId,
+} from './custom-gas';
 import {
   checkNetworkAndAccountSupports1559,
   getMetaMaskAccounts,
+  getNetworkConfigurationIdByChainId,
 } from './selectors';
 import {
   getUnapprovedTransactions,
@@ -101,10 +107,57 @@ export const transactionFeeSelector = function (state, txData) {
   const currentCurrency = currentCurrencySelector(state);
   const conversionRate = conversionRateSelector(state);
   const nativeCurrency = getNativeCurrency(state);
-  const gasFeeEstimates = getGasFeeEstimates(state) || {};
-  const gasEstimateType = getGasEstimateType(state);
-  const networkAndAccountSupportsEIP1559 =
-    checkNetworkAndAccountSupports1559(state);
+
+  // Use transaction's chain for gas and 1559 when available (fixes insufficient balance
+  // when a different chain is selected in the UI)
+  const transactionChainId = txData?.chainId;
+  const networkClientIdsByChainId = getNetworkConfigurationIdByChainId(state);
+  const transactionNetworkClientId = transactionChainId
+    ? networkClientIdsByChainId?.[transactionChainId]
+    : undefined;
+
+  let gasFeeEstimates =
+    (transactionChainId && transactionNetworkClientId
+      ? getGasFeeEstimatesByChainId(state, transactionChainId)
+      : getGasFeeEstimates(state)) || {};
+  let gasEstimateType =
+    transactionChainId && transactionNetworkClientId
+      ? getGasEstimateTypeByChainId(state, transactionChainId)
+      : getGasEstimateType(state);
+  let networkAndAccountSupportsEIP1559 =
+    transactionNetworkClientId === undefined
+      ? checkNetworkAndAccountSupports1559(state)
+      : checkNetworkAndAccountSupports1559(state, transactionNetworkClientId);
+
+  // When using transaction chain, fall back to selected chain if estimates are missing
+  // (e.g. gasFeeEstimatesByChainId has no entry for the transaction's chain)
+  let useTransactionChainGas = Boolean(
+    transactionChainId && transactionNetworkClientId,
+  );
+  if (useTransactionChainGas) {
+    const suggestedMaxFee =
+      gasFeeEstimates[txData.userFeeLevel]?.suggestedMaxFeePerGas;
+    const hasEIP1559Estimates =
+      !networkAndAccountSupportsEIP1559 ||
+      (gasFeeEstimates.estimatedBaseFee !== undefined &&
+        gasFeeEstimates.estimatedBaseFee !== null &&
+        ((suggestedMaxFee !== undefined && suggestedMaxFee !== null) ||
+          (gasFeeEstimates.gasPrice !== undefined &&
+            gasFeeEstimates.gasPrice !== null)));
+    const hasLegacyEstimates =
+      networkAndAccountSupportsEIP1559 ||
+      gasEstimateType === GasEstimateTypes.feeMarket ||
+      gasEstimateType === GasEstimateTypes.none ||
+      (gasFeeEstimates.gasPrice !== undefined &&
+        gasFeeEstimates.gasPrice !== null);
+    if (!hasEIP1559Estimates || !hasLegacyEstimates) {
+      gasFeeEstimates = getGasFeeEstimates(state) || {};
+      gasEstimateType = getGasEstimateType(state);
+      networkAndAccountSupportsEIP1559 =
+        checkNetworkAndAccountSupports1559(state);
+      useTransactionChainGas = false;
+    }
+  }
 
   const gasEstimationObject = {
     gasLimit: txData.txParams?.gas ?? '0x0',
@@ -150,7 +203,13 @@ export const transactionFeeSelector = function (state, txData) {
         break;
       case GasEstimateTypes.legacy:
         gasEstimationObject.gasPrice =
-          txData.txParams?.gasPrice ?? getAveragePriceEstimateInHexWEI(state);
+          txData.txParams?.gasPrice ??
+          (useTransactionChainGas && transactionChainId
+            ? getAveragePriceEstimateInHexWEIByChainId(
+                state,
+                transactionChainId,
+              )
+            : getAveragePriceEstimateInHexWEI(state));
         break;
       default:
         break;
