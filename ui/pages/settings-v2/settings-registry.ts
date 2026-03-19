@@ -101,6 +101,7 @@ export const SETTINGS_V2_ROUTE_META: Record<string, SettingsV2RouteMeta> = {
 
 /**
  * Returns route meta for the given pathname, or null if not a known settings v2 route.
+ *
  * @param pathname
  */
 export function getSettingsV2RouteMeta(

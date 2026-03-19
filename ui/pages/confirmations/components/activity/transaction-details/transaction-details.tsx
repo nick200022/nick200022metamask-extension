@@ -16,7 +16,6 @@ import { TransactionDetailsTotalRow } from '../transaction-details-total-row';
 import { TransactionDetailsSummary } from '../transaction-details-summary';
 import { useTransactionDetails } from '../transaction-details-context';
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
 export function TransactionDetails() {
   const { transactionMeta } = useTransactionDetails();
   const hasPaymentDetails = Boolean(transactionMeta.metamaskPay);

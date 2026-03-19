@@ -38,7 +38,7 @@ import {
 } from '@metamask/utils';
 import { toRelativeRoutePath } from '../routes/utils';
 // TODO: Remove restricted import
-// eslint-disable-next-line import-x/no-restricted-paths
+
 import {
   isEthAddress,
   normalizeSafeAddress,
@@ -193,7 +193,6 @@ function getNonEvmRequestedCaipChainIds(
   return getRequestedCaipChainIds(permissions, false);
 }
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
 function PermissionsConnect() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
