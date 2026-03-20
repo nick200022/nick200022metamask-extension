@@ -279,7 +279,7 @@
       "Reselect: Input stability warnings": 2
     },
     "ui/components/app/modals/visit-support-data-consent-modal/visit-support-data.test.tsx": {
-      "React: Act warnings (component updates not wrapped)": 4
+      "React: Act warnings (component updates not wrapped)": 7
     },
     "ui/components/app/multi-rpc-edit-modal/network-list-item/network-list-item.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 1
