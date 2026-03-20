@@ -617,6 +617,9 @@
     "ui/hooks/rewards/useValidateReferralCode.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 1
     },
+    "ui/hooks/subscription/useSubscription.test.ts": {
+      "React: Act warnings (component updates not wrapped)": 4
+    },
     "ui/hooks/subscription/useSubscriptionPricing.test.ts": {
       "React: Act warnings (component updates not wrapped)": 1
     },
