@@ -170,8 +170,6 @@
     },
     "app/scripts/migrations/196.test.ts": {
       "error: Error: Migration 196: NetworkEnablementController is": 1,
-      "error: Error: Migration 196: NetworkEnablementController missing": 1,
-      "error: Error: Migration 196: NetworkEnablementController not": 1,
       "error: Error: Migration 196: NetworkEnablementController.nativeAsse...": 1
     },
     "app/scripts/migrations/197.test.ts": {
@@ -476,9 +474,6 @@
     "ui/components/multichain/connected-site-popover/connected-site-popover.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 4
     },
-    "ui/components/multichain/create-eth-account/create-eth-account.test.js": {
-      "Reselect: Input stability warnings": 1
-    },
     "ui/components/multichain/create-snap-account/create-snap-account.test.tsx": {
       "Reselect: Input stability warnings": 1
     },
@@ -490,8 +485,7 @@
       "React: Act warnings (component updates not wrapped)": 1,
       "React: PropTypes validation failures": 1,
       "React: State updates on unmounted components": 1,
-      "Reselect: Identity function warnings": 1,
-      "Reselect: Input stability warnings": 2
+      "Reselect: Identity function warnings": 1
     },
     "ui/components/multichain/edit-networks-modal/edit-networks-modal.test.js": {
       "React: Missing key props in lists": 1,
@@ -714,9 +708,6 @@
     "ui/pages/confirm-decrypt-message/confirm-decrypt-message.component.test.js": {
       "React: Act warnings (component updates not wrapped)": 16
     },
-    "ui/pages/confirmations/cancel-speedup/cancel-speedup.test.tsx": {
-      "React: PropTypes validation failures": 2
-    },
     "ui/pages/confirmations/components/UI/send-hero/send-hero.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 7,
       "error: Warning: React does not recognize": 5
@@ -841,7 +832,7 @@
     "ui/pages/confirmations/components/confirm/info/info.test.tsx": {
       "MetaMask: Background connection not initialized": 122,
       "React: Act warnings (component updates not wrapped)": 21,
-      "Reselect: Identity function warnings": 5,
+      "Reselect: Identity function warnings": 6,
       "Reselect: Input stability warnings": 1,
       "Test errors: Uncaught Errors": 2
     },
@@ -873,6 +864,7 @@
       "Reselect: Identity function warnings": 4
     },
     "ui/pages/confirmations/components/confirm/info/shared/advanced-details/advanced-details.test.tsx": {
+      "MetaMask: Background connection not initialized": 2,
       "React: Act warnings (component updates not wrapped)": 2,
       "Reselect: Identity function warnings": 4
     },
@@ -889,7 +881,7 @@
       "Reselect: Identity function warnings": 4
     },
     "ui/pages/confirmations/components/confirm/info/shared/edit-gas-icon/edit-gas-icon-button.test.tsx": {
-      "warn: ⚠️ React Router Future Flag": 2
+      "Reselect: Identity function warnings": 2
     },
     "ui/pages/confirmations/components/confirm/info/shared/gas-fee-token-icon/gas-fee-token-icon.test.tsx": {
       "Reselect: Identity function warnings": 4
@@ -915,7 +907,8 @@
       "Reselect: Identity function warnings": 3
     },
     "ui/pages/confirmations/components/confirm/info/shared/gas-fees-section/gas-fees-section.test.tsx": {
-      "MetaMask: Background connection not initialized": 52,
+      "MetaMask: Background connection not initialized": 74,
+      "React: Act warnings (component updates not wrapped)": 11,
       "Reselect: Identity function warnings": 5
     },
     "ui/pages/confirmations/components/confirm/info/shared/network-row/network-row.test.tsx": {
@@ -999,8 +992,7 @@
       "Reselect: Identity function warnings": 3
     },
     "ui/pages/confirmations/components/confirm/info/typed-sign/typed-sign-permission/total-exposure.test.tsx": {
-      "Reselect: Identity function warnings": 4,
-      "warn: ⚠️ React Router Future Flag": 2
+      "Reselect: Identity function warnings": 4
     },
     "ui/pages/confirmations/components/confirm/info/typed-sign/typed-sign-v4-simulation/decoded-simulation/decoded-simulation.test.tsx": {
       "MetaMask: Background connection not initialized": 4,
@@ -1012,11 +1004,10 @@
       "Reselect: Identity function warnings": 4
     },
     "ui/pages/confirmations/components/confirm/info/typed-sign/typed-sign-v4-simulation/typed-sign-v4-simulation.test.tsx": {
-      "React: Missing key props in lists": 1,
       "Reselect: Identity function warnings": 4
     },
     "ui/pages/confirmations/components/confirm/info/typed-sign/typed-sign-v4-simulation/value-display/value-display.test.tsx": {
-      "Reselect: Identity function warnings": 1
+      "Reselect: Identity function warnings": 2
     },
     "ui/pages/confirmations/components/confirm/info/typed-sign/typed-sign.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 49,
@@ -1033,14 +1024,14 @@
     },
     "ui/pages/confirmations/components/confirm/row/dataTree.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 10,
-      "Reselect: Identity function warnings": 1
+      "Reselect: Identity function warnings": 2
     },
     "ui/pages/confirmations/components/confirm/row/typed-sign-data-v1/typedSignDataV1.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 1
     },
     "ui/pages/confirmations/components/confirm/row/typed-sign-data/typedSignData.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 12,
-      "Reselect: Identity function warnings": 1
+      "Reselect: Identity function warnings": 2
     },
     "ui/pages/confirmations/components/confirm/scroll-to-bottom/scroll-to-bottom.test.tsx": {
       "Reselect: Identity function warnings": 3
@@ -1135,10 +1126,10 @@
       "error: Warning: Received `false` for a": 2
     },
     "ui/pages/confirmations/components/smart-transactions-banner-alert/smart-transactions-banner-alert.test.tsx": {
-      "Reselect: Identity function warnings": 1
+      "Reselect: Identity function warnings": 2
     },
     "ui/pages/confirmations/components/snap-account-success-message/SnapAccountSuccessMessage.test.tsx": {
-      "Reselect: Identity function warnings": 1
+      "Reselect: Identity function warnings": 2
     },
     "ui/pages/confirmations/components/transactions/nested-transaction-tag/nested-transaction-tag.test.tsx": {
       "Reselect: Identity function warnings": 3
@@ -1147,9 +1138,9 @@
       "Reselect: Identity function warnings": 4
     },
     "ui/pages/confirmations/confirm/confirm.test.tsx": {
-      "MetaMask: Background connection not initialized": 262,
+      "MetaMask: Background connection not initialized": 264,
       "React: Act warnings (component updates not wrapped)": 4,
-      "Reselect: Identity function warnings": 7
+      "Reselect: Identity function warnings": 8
     },
     "ui/pages/confirmations/confirmation/templates/create-snap-account.test.js": {
       "Reselect: Identity function warnings": 5
@@ -1171,6 +1162,9 @@
     },
     "ui/pages/confirmations/context/gas-fee-modal/index.test.tsx": {
       "Test errors: Uncaught Errors": 1
+    },
+    "ui/pages/confirmations/external/add-ethereum-chain/add-ethereum-chain.test.tsx": {
+      "Reselect: Identity function warnings": 4
     },
     "ui/pages/confirmations/hooks/alerts/signatures/useAccountMismatchAlerts.test.ts": {
       "Reselect: Identity function warnings": 3
@@ -1249,7 +1243,7 @@
       "Reselect: Identity function warnings": 3
     },
     "ui/pages/confirmations/hooks/alerts/useNetworkAndOriginSwitchingAlerts.test.ts": {
-      "MetaMask: Background connection not initialized": 7,
+      "MetaMask: Background connection not initialized": 6,
       "Reselect: Identity function warnings": 3
     },
     "ui/pages/confirmations/hooks/alerts/useOriginTrustSignalAlerts.test.ts": {
@@ -1275,6 +1269,9 @@
     },
     "ui/pages/confirmations/hooks/gas/useIsGaslessSupported.test.ts": {
       "Reselect: Identity function warnings": 3
+    },
+    "ui/pages/confirmations/hooks/pay/useTransactionPayMetrics.test.tsx": {
+      "Reselect: Identity function warnings": 2
     },
     "ui/pages/confirmations/hooks/send/metrics/useRecipientSelectionMetrics.test.tsx": {
       "error: Unexpected key \"state\" found in": 1
@@ -1321,7 +1318,6 @@
       "Reselect: Identity function warnings": 3
     },
     "ui/pages/confirmations/hooks/transactions/useTransactionConfirm.test.ts": {
-      "MetaMask: Background connection not initialized": 96,
       "Reselect: Identity function warnings": 3
     },
     "ui/pages/confirmations/hooks/transactions/useTransactionCustomAmount.test.ts": {
@@ -1345,16 +1341,13 @@
     },
     "ui/pages/confirmations/hooks/useConfirmationAlerts.test.ts": {
       "MetaMask: Background connection not initialized": 7,
-      "React: Act warnings (component updates not wrapped)": 4,
-      "Reselect: Identity function warnings": 6
+      "React: Act warnings (component updates not wrapped)": 3,
+      "Reselect: Identity function warnings": 7
     },
     "ui/pages/confirmations/hooks/useConfirmationNetworkInfo.test.ts": {
       "Reselect: Identity function warnings": 3
     },
     "ui/pages/confirmations/hooks/useConfirmationRecipientInfo.test.ts": {
-      "Reselect: Identity function warnings": 3
-    },
-    "ui/pages/confirmations/hooks/useCurrentConfirmation.test.ts": {
       "Reselect: Identity function warnings": 3
     },
     "ui/pages/confirmations/hooks/useCurrentSignatureSecurityAlertResponse.test.ts": {
@@ -1395,7 +1388,7 @@
       "Reselect: Identity function warnings": 3
     },
     "ui/pages/confirmations/selectors/confirm.test.ts": {
-      "Reselect: Identity function warnings": 1
+      "Reselect: Identity function warnings": 2
     },
     "ui/pages/confirmations/utils/confirm.test.ts": {
       "error: Failed to detect if URL": 1
@@ -1407,14 +1400,12 @@
       "Reselect: Identity function warnings": 1
     },
     "ui/pages/defi/components/defi-details-list.test.tsx": {
-      "React: Act warnings (component updates not wrapped)": 2,
-      "React: State updates on unmounted components": 1,
       "Reselect: Identity function warnings": 2
     },
     "ui/pages/defi/components/defi-details-page.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 1,
       "React: State updates on unmounted components": 1,
-      "Reselect: Identity function warnings": 3,
+      "Reselect: Identity function warnings": 2,
       "Reselect: Input stability warnings": 1
     },
     "ui/pages/error-page/error-component.test.tsx": {
@@ -1480,8 +1471,7 @@
       "React: Act usage warnings (incorrect await)": 4
     },
     "ui/pages/onboarding-flow/onboarding-flow.test.tsx": {
-      "MetaMask: Background connection not initialized": 13,
-      "warn: No routes matched location \"/\"": 1
+      "MetaMask: Background connection not initialized": 13
     },
     "ui/pages/onboarding-flow/privacy-settings/privacy-settings.test.tsx": {
       "React: componentWill* lifecycle deprecations": 1,
@@ -1510,9 +1500,9 @@
     "ui/pages/routes/routes.component.test.js": {
       "MetaMask: Background connection not initialized": 8,
       "MetaMask: Balance not found warnings": 8,
-      "React: Act warnings (component updates not wrapped)": 18,
-      "React: PropTypes validation failures": 2,
-      "Reselect: Identity function warnings": 3,
+      "React: Act warnings (component updates not wrapped)": 10,
+      "React: PropTypes validation failures": 1,
+      "Reselect: Identity function warnings": 1,
       "Reselect: Input stability warnings": 4,
       "warn: Could not find asset type": 4
     },
@@ -1556,9 +1546,6 @@
     },
     "ui/pages/settings-v2/privacy-tab/third-party-apis-sub-page.test.tsx": {
       "React: componentWill* lifecycle deprecations": 1
-    },
-    "ui/pages/settings-v2/security-and-password-tab/auto-lock-item.test.tsx": {
-      "warn: ⚠️ React Router Future Flag": 2
     },
     "ui/pages/settings-v2/security-and-password-tab/auto-lock-sub-page.test.tsx": {
       "warn: ⚠️ React Router Future Flag": 2
@@ -1628,7 +1615,7 @@
     },
     "ui/pages/settings/security-tab/security-tab.test.js": {
       "MetaMask: Background connection not initialized": 36,
-      "React: PropTypes validation failures": 4,
+      "React: PropTypes validation failures": 3,
       "React: componentWill* lifecycle deprecations": 1,
       "Reselect: Input stability warnings": 1
     },
@@ -1685,7 +1672,7 @@
       "Reselect: Identity function warnings": 1
     },
     "ui/pages/trust-signals/hooks/useTrustSignalMetrics.test.ts": {
-      "Reselect: Identity function warnings": 3
+      "Reselect: Identity function warnings": 2
     },
     "ui/pages/unlock-page/unlock-page.test.tsx": {
       "MetaMask: Background connection not initialized": 1,
