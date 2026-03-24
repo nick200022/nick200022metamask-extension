@@ -8454,10 +8454,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/tron-wallet-snap@npm:@metamask-previews/tron-wallet-snap@1.24.0-preview-b5d463f":
-  version: 1.24.0-preview-b5d463f
-  resolution: "@metamask-previews/tron-wallet-snap@npm:1.24.0-preview-b5d463f"
-  checksum: 10/39209c7fdf3a07ad53f1bf75c97e239ea3389deb16c63e1312195e9dc55affb67aa09cfcafacc0a9ed78dd3f70f3f9a3e2acdb6a2aee7bb28e536a1b5396a245
+"@metamask/tron-wallet-snap@npm:@metamask-previews/tron-wallet-snap@1.24.0-preview-bdcc5ad":
+  version: 1.24.0-preview-bdcc5ad
+  resolution: "@metamask-previews/tron-wallet-snap@npm:1.24.0-preview-bdcc5ad"
+  checksum: 10/69fed2779970119379240c3209375b7bf7135887895dcdcf57a4f0018d976011ae2a8b81752e4cf7fb82a7465899ef403a8011a12353808dc83b454e6c17512d
   languageName: node
   linkType: hard
 
