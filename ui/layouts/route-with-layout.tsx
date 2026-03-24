@@ -35,6 +35,9 @@ export type RouteWithLayoutConfig = {
  * Helper function that creates a React Router v6 RouteObject with layout and auth wrapping.
  * This is used with the useRoutes() hook for programmatic routing.
  *
+ * Route-level messenger scoping is handled separately via layout routes with
+ * `<RouteWithMessenger><Outlet /></RouteWithMessenger>` — not via this helper.
+ *
  * @param config - Route configuration
  * @param config.path - Path for the route
  * @param config.element - The element to render for the route
@@ -65,12 +68,12 @@ export const createRouteWithLayout = (
   let content: ReactNode =
     children || element || (Component ? <Component /> : null);
 
-  // Wrap with Initialized first (outermost guard)
+  // Wrap with Initialized
   if (initialized && content) {
     content = <Initialized>{content}</Initialized>;
   }
 
-  // Then wrap with Authenticated (inner guard)
+  // Then wrap with Authenticated
   if (authenticated && content) {
     content = <Authenticated>{content}</Authenticated>;
   }
