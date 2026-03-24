@@ -87,7 +87,7 @@ export function createMemoryRouterWrapper(options = {}) {
   return Wrapper;
 }
 
-function createProviderWrapper(
+export function createProviderWrapper(
   store,
   pathname = '/',
   getMockTrackEvent = () => jest.fn().mockResolvedValue(undefined),
