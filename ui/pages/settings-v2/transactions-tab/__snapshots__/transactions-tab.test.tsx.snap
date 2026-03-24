@@ -60,7 +60,7 @@ exports[`TransactionsTab snapshot matches snapshot 1`] = `
             Estimates balance changes of transactions before you confirm them. This doesn't guarantee the final outcome of your transactions. 
             <a
               class="font-medium text-primary-default"
-              href="https://support.metamask.io/transactions-and-gas/transactions/simulations/"
+              href="https://support.metamask.io/transactions-and-gas/transactions/simulations/?utm_source=extension"
               rel="noopener noreferrer"
               target="_blank"
             >
@@ -70,24 +70,6 @@ exports[`TransactionsTab snapshot matches snapshot 1`] = `
              
           </span>
         </div>
-      </div>
-      <div
-        class="text-alternative text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-regular font-default"
-      >
-        <span>
-           
-          Estimates balance changes of transactions before you confirm them. This doesn't guarantee the final outcome of your transactions. 
-          <a
-            class="font-medium text-primary-default"
-            href="https://support.metamask.io/transactions-and-gas/transactions/simulations/?utm_source=extension"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Learn more
-          </a>
-          
-           
-        </span>
       </div>
     </div>
     <div>
@@ -145,7 +127,7 @@ exports[`TransactionsTab snapshot matches snapshot 1`] = `
             This feature alerts you to malicious activity by actively reviewing transaction and signature requests. 
             <a
               class="font-medium text-primary-default"
-              href="https://support.metamask.io/privacy-and-security/how-to-turn-on-security-alerts/"
+              href="https://support.metamask.io/privacy-and-security/how-to-turn-on-security-alerts/?utm_source=extension"
               rel="noopener noreferrer"
               target="_blank"
             >
@@ -155,24 +137,6 @@ exports[`TransactionsTab snapshot matches snapshot 1`] = `
              
           </span>
         </div>
-      </div>
-      <div
-        class="text-alternative text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-regular font-default"
-      >
-        <span>
-           
-          This feature alerts you to malicious activity by actively reviewing transaction and signature requests. 
-          <a
-            class="font-medium text-primary-default"
-            href="https://support.metamask.io/privacy-and-security/how-to-turn-on-security-alerts/?utm_source=extension"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Learn more
-          </a>
-          
-           
-        </span>
       </div>
     </div>
     <div>
@@ -230,7 +194,7 @@ exports[`TransactionsTab snapshot matches snapshot 1`] = `
             Turn on Smart Transactions for more reliable and secure transactions. 
             <a
               class="font-medium text-primary-default"
-              href="https://support.metamask.io/transactions-and-gas/transactions/smart-transactions/"
+              href="https://support.metamask.io/transactions-and-gas/transactions/smart-transactions/?utm_source=extension"
               rel="noopener noreferrer"
               target="_blank"
             >
@@ -240,24 +204,6 @@ exports[`TransactionsTab snapshot matches snapshot 1`] = `
              
           </span>
         </div>
-      </div>
-      <div
-        class="text-alternative text-s-body-md leading-s-body-md tracking-s-body-md md:text-l-body-md md:leading-l-body-md md:tracking-l-body-md font-regular font-default"
-      >
-        <span>
-           
-          Turn on Smart Transactions for more reliable and secure transactions. 
-          <a
-            class="font-medium text-primary-default"
-            href="https://support.metamask.io/transactions-and-gas/transactions/smart-transactions/?utm_source=extension"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Learn more
-          </a>
-          
-           
-        </span>
       </div>
     </div>
     <div>
