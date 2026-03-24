@@ -225,6 +225,7 @@ export const CHAIN_IDS = {
   ROOTSTOCK_TESTNET: '0x1f',
   TEMPO_TESTNET: '0xa5bf',
   TEMPO_MAINNET: '0x1079',
+  MANTLE: '0x1388',
 } as const;
 
 export const CHAINLIST_CHAIN_IDS_MAP = {
@@ -397,6 +398,7 @@ export const ROOTSTOCK_TESTNET_DISPLAY_NAME = 'Rootstock Testnet';
 export const CHILIZ_DISPLAY_NAME = 'Chiliz';
 export const TEMPO_TESTNET_DISPLAY_NAME = 'Tempo Testnet Moderato';
 export const TEMPO_MAINNET_DISPLAY_NAME = 'Tempo';
+export const MANTLE_DISPLAY_NAME = 'Mantle';
 
 // If `network.ts` is being run in the Node.js environment, `infura-project-id.ts` will not be imported,
 // so we need to look at process.env.INFURA_PROJECT_ID instead.
@@ -492,6 +494,7 @@ export const CURRENCY_SYMBOLS = {
   TEMPO_TESTNET: 'USD',
   TEMPO_MAINNET: 'USD',
   CHILIZ: 'CHZ',
+  MANTLE: 'MNT',
 } as const;
 
 // Non-EVM currency symbols
@@ -911,6 +914,7 @@ export const NETWORK_TO_NAME_MAP = {
   [CHAIN_IDS.CHZ]: CHILIZ_DISPLAY_NAME,
   [CHAIN_IDS.TEMPO_TESTNET]: TEMPO_TESTNET_DISPLAY_NAME,
   [CHAIN_IDS.TEMPO_MAINNET]: TEMPO_MAINNET_DISPLAY_NAME,
+  [CHAIN_IDS.MANTLE]: MANTLE_DISPLAY_NAME,
 } as const;
 
 export const CHAIN_ID_TO_CURRENCY_SYMBOL_MAP = {
@@ -1707,6 +1711,21 @@ export const FEATURED_RPCS: AddNetworkFields[] = [
     ],
     defaultRpcEndpointIndex: 0,
     blockExplorerUrls: ['https://megaeth.blockscout.com/'],
+    defaultBlockExplorerUrlIndex: 0,
+  },
+  {
+    chainId: CHAIN_IDS.MANTLE,
+    name: MANTLE_DISPLAY_NAME,
+    nativeCurrency: CURRENCY_SYMBOLS.MANTLE,
+    rpcEndpoints: [
+      {
+        url: `https://rpc.mantle.xyz`,
+        failoverUrls: [],
+        type: RpcEndpointType.Custom,
+      },
+    ],
+    defaultRpcEndpointIndex: 0,
+    blockExplorerUrls: ['https://mantlescan.xyz'],
     defaultBlockExplorerUrlIndex: 0,
   },
 ];
