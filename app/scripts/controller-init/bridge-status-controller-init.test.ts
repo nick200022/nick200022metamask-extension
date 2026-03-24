@@ -68,10 +68,7 @@ describe('BridgeStatusControllerInit', () => {
       requestMock.getController.mockImplementation(((name: ControllerName) => {
         if (name === 'TransactionController') {
           return {
-            addTransaction: jest.fn(),
             addTransactionBatch: mockAddTransactionBatch,
-            estimateGasFee: jest.fn(),
-            updateTransaction: jest.fn(),
           } as unknown as TransactionController;
         }
         if (name === 'KeyringController') {
