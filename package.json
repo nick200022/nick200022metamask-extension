@@ -807,9 +807,11 @@
       "tsx>esbuild": true,
       "ws>bufferutil": false,
       "ws>utf-8-validate": false,
+      "@storybook/react-webpack5>@storybook/preset-react-webpack>@pmmmwh/react-refresh-webpack-plugin>core-js-pure": false,
       "@google/genai>protobufjs": false,
       "eth-lattice-keyring>gridplus-sdk>secp256k1": false,
-      "eslint-import-resolver-typescript>unrs-resolver": false
+      "eslint-import-resolver-typescript>unrs-resolver": false,
+      "@pmmmwh/react-refresh-webpack-plugin>core-js-pure": false
     }
   },
   "packageManager": "yarn@4.12.0",
