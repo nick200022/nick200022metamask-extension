@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, fireEvent, waitFor, act } from '@testing-library/react';
 import { ErrorCode, type HardwareWalletError } from '@metamask/hw-wallet-sdk';
+import { MetaMetricsEventName } from '../../../../../shared/constants/metametrics';
 import { MetaMetricsContext } from '../../../../contexts/metametrics';
 import { createHardwareWalletError } from '../../../../contexts/hardware-wallets/errors';
 import { HardwareWalletType } from '../../../../contexts/hardware-wallets/types';
@@ -363,6 +364,89 @@ describe('HardwareWalletErrorModal', () => {
       });
       expect(onRetry).toHaveBeenCalledTimes(1);
       expect(mockSetConnectionReady).toHaveBeenCalledTimes(1);
+    });
+
+    it('tracks incremented modal view count when reconnect fails', async () => {
+      mockEnsureDeviceReady.mockResolvedValue(false);
+      const error = createTestError(
+        ErrorCode.DeviceDisconnected,
+        'Device disconnected',
+        'Device not found.',
+      );
+
+      const { getByText } = renderWithMetrics(
+        <HardwareWalletErrorModal error={error} />,
+      );
+
+      await waitFor(() => {
+        const modalViewed = mockTrackEvent.mock.calls.filter(
+          (call) =>
+            call[0].event ===
+            MetaMetricsEventName.HardwareWalletRecoveryModalViewed,
+        );
+        expect(modalViewed).toHaveLength(1);
+        expect(modalViewed[0][0].properties.error_type_view_count).toBe(1);
+      });
+
+      await act(async () => {
+        fireEvent.click(getByText('[hardwareWalletErrorContinueButton]'));
+      });
+
+      await waitFor(() => {
+        const modalViewed = mockTrackEvent.mock.calls.filter(
+          (call) =>
+            call[0].event ===
+            MetaMetricsEventName.HardwareWalletRecoveryModalViewed,
+        );
+        expect(modalViewed.length).toBeGreaterThanOrEqual(2);
+        expect(
+          modalViewed[modalViewed.length - 1][0].properties
+            .error_type_view_count,
+        ).toBe(2);
+      });
+    });
+
+    it('tracks modal viewed again after error clears and is shown again', async () => {
+      const error = createTestError(
+        ErrorCode.DeviceDisconnected,
+        'Device disconnected',
+        'Device not found.',
+      );
+
+      const { rerender } = renderWithMetrics(
+        <HardwareWalletErrorModal error={error} />,
+      );
+
+      await waitFor(() => {
+        expect(
+          mockTrackEvent.mock.calls.some(
+            (call) =>
+              call[0].event ===
+              MetaMetricsEventName.HardwareWalletRecoveryModalViewed,
+          ),
+        ).toBe(true);
+      });
+
+      rerender(
+        <MetaMetricsContext.Provider value={metricsProviderValue}>
+          <HardwareWalletErrorModal />
+        </MetaMetricsContext.Provider>,
+      );
+
+      rerender(
+        <MetaMetricsContext.Provider value={metricsProviderValue}>
+          <HardwareWalletErrorModal error={error} />
+        </MetaMetricsContext.Provider>,
+      );
+
+      await waitFor(() => {
+        const modalViewed = mockTrackEvent.mock.calls.filter(
+          (call) =>
+            call[0].event ===
+            MetaMetricsEventName.HardwareWalletRecoveryModalViewed,
+        );
+        expect(modalViewed.length).toBeGreaterThanOrEqual(2);
+      });
     });
 
     it('handles Confirm button click for non-retryable errors', async () => {

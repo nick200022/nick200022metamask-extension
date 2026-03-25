@@ -40,6 +40,9 @@ describe('hardware-wallet-recovery-metrics', () => {
       expect(mapHardwareWalletTypeToMetricDeviceType(undefined)).toBe(
         MetaMetricsHardwareWalletDeviceType.Ledger,
       );
+      expect(mapHardwareWalletTypeToMetricDeviceType(null)).toBe(
+        MetaMetricsHardwareWalletDeviceType.Ledger,
+      );
       expect(mapHardwareWalletTypeToMetricDeviceType('oneKey')).toBe(
         MetaMetricsHardwareWalletDeviceType.Ledger,
       );
@@ -73,6 +76,45 @@ describe('hardware-wallet-recovery-metrics', () => {
         }),
       ).toBe(MetaMetricsHardwareWalletRecoveryErrorType.DeviceDisconnected);
     });
+
+    it('maps device blocked to DeviceLocked', () => {
+      expect(
+        mapHardwareWalletRecoveryErrorType({
+          code: ErrorCode.AuthenticationDeviceBlocked,
+        }),
+      ).toBe(MetaMetricsHardwareWalletRecoveryErrorType.DeviceLocked);
+    });
+
+    it('maps connection timeout to DeviceDisconnected', () => {
+      expect(
+        mapHardwareWalletRecoveryErrorType({
+          code: ErrorCode.ConnectionTimeout,
+        }),
+      ).toBe(MetaMetricsHardwareWalletRecoveryErrorType.DeviceDisconnected);
+    });
+
+    it('maps Ethereum app closed to EthereumAppNotOpened', () => {
+      expect(
+        mapHardwareWalletRecoveryErrorType({
+          code: ErrorCode.DeviceStateEthAppClosed,
+        }),
+      ).toBe(MetaMetricsHardwareWalletRecoveryErrorType.EthereumAppNotOpened);
+    });
+
+    it('maps unrecognized codes to GenericError', () => {
+      expect(
+        mapHardwareWalletRecoveryErrorType({ code: ErrorCode.Unknown }),
+      ).toBe(MetaMetricsHardwareWalletRecoveryErrorType.GenericError);
+    });
+
+    it('maps missing code to GenericError', () => {
+      expect(mapHardwareWalletRecoveryErrorType({})).toBe(
+        MetaMetricsHardwareWalletRecoveryErrorType.GenericError,
+      );
+      expect(mapHardwareWalletRecoveryErrorType('oops')).toBe(
+        MetaMetricsHardwareWalletRecoveryErrorType.GenericError,
+      );
+    });
   });
 
   describe('getHardwareWalletMetricDeviceModel', () => {
@@ -85,6 +127,45 @@ describe('hardware-wallet-recovery-metrics', () => {
         metadata: { deviceModel: 'Nano X' },
       });
       expect(getHardwareWalletMetricDeviceModel(err)).toBe('Nano X');
+    });
+
+    it('prefers device_model then model in metadata', () => {
+      expect(
+        getHardwareWalletMetricDeviceModel(
+          new HardwareWalletError('x', {
+            code: ErrorCode.Unknown,
+            severity: Severity.Info,
+            category: Category.Unknown,
+            userMessage: 'x',
+            metadata: { device_model: 'Model A' },
+          }),
+        ),
+      ).toBe('Model A');
+      expect(
+        getHardwareWalletMetricDeviceModel(
+          new HardwareWalletError('x', {
+            code: ErrorCode.Unknown,
+            severity: Severity.Info,
+            category: Category.Unknown,
+            userMessage: 'x',
+            metadata: { model: 'Model B' },
+          }),
+        ),
+      ).toBe('Model B');
+    });
+
+    it('returns N/A when error is not HardwareWalletError or metadata missing', () => {
+      expect(getHardwareWalletMetricDeviceModel(new Error('x'))).toBe('N/A');
+      expect(
+        getHardwareWalletMetricDeviceModel(
+          new HardwareWalletError('x', {
+            code: ErrorCode.Unknown,
+            severity: Severity.Info,
+            category: Category.Unknown,
+            userMessage: 'x',
+          }),
+        ),
+      ).toBe('N/A');
     });
   });
 
@@ -100,6 +181,54 @@ describe('hardware-wallet-recovery-metrics', () => {
         extractHardwareWalletRecoveryErrorCodeAndMessage(err);
       expect(error_code).toBe(ErrorCode[ErrorCode.DeviceDisconnected]);
       expect(error_message).toContain('user facing');
+    });
+
+    it('uses message when userMessage is absent on HardwareWalletError', () => {
+      const err = new HardwareWalletError('internal', {
+        code: ErrorCode.Unknown,
+        severity: Severity.Info,
+        category: Category.Unknown,
+        userMessage: '',
+      });
+      const { error_message } =
+        extractHardwareWalletRecoveryErrorCodeAndMessage(err);
+      expect(error_message).toContain('internal');
+    });
+
+    it('extracts code and message from plain Error and object shapes', () => {
+      expect(
+        extractHardwareWalletRecoveryErrorCodeAndMessage(
+          new Error('plain failure'),
+        ),
+      ).toMatchObject({
+        error_code: '',
+        error_message: 'plain failure',
+      });
+
+      expect(
+        extractHardwareWalletRecoveryErrorCodeAndMessage({
+          code: ErrorCode.ConnectionClosed,
+          message: 'lost',
+        }),
+      ).toMatchObject({
+        error_code: ErrorCode[ErrorCode.ConnectionClosed],
+        error_message: 'lost',
+      });
+    });
+
+    it('truncates long messages and stringifies unknown primitives', () => {
+      const long = `${'x'.repeat(520)}`;
+      const { error_message } =
+        extractHardwareWalletRecoveryErrorCodeAndMessage(long);
+      expect(error_message.endsWith('…')).toBe(true);
+      expect(error_message.length).toBeLessThanOrEqual(502);
+
+      expect(
+        extractHardwareWalletRecoveryErrorCodeAndMessage(404),
+      ).toMatchObject({
+        error_code: '',
+        error_message: '404',
+      });
     });
   });
 

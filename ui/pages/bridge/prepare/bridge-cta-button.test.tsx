@@ -13,7 +13,7 @@ import {
   Severity,
 } from '@metamask/hw-wallet-sdk';
 import { userEvent } from '@testing-library/user-event';
-import { act, render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import {
   createProviderWrapper,
   renderWithProvider,
@@ -392,6 +392,74 @@ describe('BridgeCTAButton', () => {
       }),
     );
     expect(mockSubmitBridgeTransaction).toHaveBeenCalledTimes(1);
+
+    useSubmitSpy.mockRestore();
+  });
+
+  it('still submits bridge transaction when trackEvent rejects', async () => {
+    const mockSubmitBridgeTransaction = jest.fn().mockResolvedValue(undefined);
+    const useSubmitSpy = jest
+      .spyOn(useSubmitBridgeTransactionModule, 'default')
+      .mockImplementation(() => ({
+        submitBridgeTransaction: mockSubmitBridgeTransaction,
+        isSubmitting: false,
+      }));
+
+    const mockTrackEvent = jest
+      .fn()
+      .mockRejectedValue(new Error('segment down'));
+    mockUseHardwareWalletConfig.mockReturnValue({
+      ...baseHardwareWalletConfig,
+      isHardwareWalletAccount: true,
+      walletType: HardwareWalletType.Ledger,
+    });
+    mockUseHardwareWalletState.mockReturnValue({
+      connectionState: { status: ConnectionStatus.Disconnected },
+    });
+
+    const mockStore = createBridgeMockStore({
+      featureFlagOverrides: {
+        bridgeConfig: {
+          chainRanking: [
+            { chainId: formatChainIdToCaip(CHAIN_IDS.MAINNET) },
+            { chainId: formatChainIdToCaip(CHAIN_IDS.OPTIMISM) },
+            { chainId: formatChainIdToCaip(CHAIN_IDS.LINEA_MAINNET) },
+          ],
+        },
+      },
+      bridgeSliceOverrides: {
+        fromTokenInputValue: '1',
+        fromToken: toBridgeToken(getNativeAssetForChainId(CHAIN_IDS.MAINNET)),
+        toToken: toBridgeToken(
+          getNativeAssetForChainId(CHAIN_IDS.LINEA_MAINNET),
+        ),
+      },
+      bridgeStateOverrides: {
+        quotes: mockBridgeQuotesNativeErc20 as unknown as QuoteResponse[],
+        quotesLastFetched: Date.now(),
+        quotesLoadingStatus: RequestStatus.FETCHED,
+      },
+    });
+    const store = configureStore(mockStore);
+    const Wrapper = createProviderWrapper(store, '/', () => mockTrackEvent);
+
+    const { getByRole } = render(
+      <HardwareWalletProvider>
+        <BridgeCTAButton
+          onFetchNewQuotes={jest.fn()}
+          onOpenPriceImpactWarningModal={mockOnOpenPriceImpactWarningModal}
+        />
+      </HardwareWalletProvider>,
+      { wrapper: Wrapper },
+    );
+
+    await act(async () => {
+      await userEvent.click(getByRole('button'));
+    });
+
+    await waitFor(() => {
+      expect(mockSubmitBridgeTransaction).toHaveBeenCalledTimes(1);
+    });
 
     useSubmitSpy.mockRestore();
   });
