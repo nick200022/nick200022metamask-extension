@@ -484,7 +484,7 @@ describe('buildBenchmarkSection', () => {
     expect(html).toContain('–');
   });
 
-  it('links each cell to the entry artifact URL as [Show logs]', () => {
+  it('links each cell to the entry artifact URL as [CI log]', () => {
     const ARTIFACT =
       'https://cdn.example.com/benchmark-chrome-browserify-foo.json';
     const html = buildBenchmarkSection(
@@ -494,10 +494,10 @@ describe('buildBenchmarkSection', () => {
     );
 
     expect(html).toContain(`href="${ARTIFACT}"`);
-    expect(html).toContain('[Show logs]');
+    expect(html).toContain('[CI log]');
   });
 
-  it('falls back to runUrl for [Show logs] when entry has no artifactUrl', () => {
+  it('falls back to runUrl for [CI log] when entry has no artifactUrl', () => {
     const RUN_URL = 'https://github.com/actions/runs/123';
     const html = buildBenchmarkSection(
       withEntries([makeEntry({ p95: { loadNewAccount: 672 } })]),
@@ -507,7 +507,7 @@ describe('buildBenchmarkSection', () => {
     );
 
     expect(html).toContain(`href="${RUN_URL}"`);
-    expect(html).toContain('[Show logs]');
+    expect(html).toContain('[CI log]');
   });
 
   it('resolves startup baseline via pageLoad/* key format', () => {
@@ -989,7 +989,7 @@ describe('buildPerformanceBenchmarksSection', () => {
 
       const html = await buildPerformanceBenchmarksSection(HOST);
 
-      expect(html).toContain('[logs]');
+      expect(html).toContain('[CI log]');
       expect(html).toContain('<a href=');
     });
   });

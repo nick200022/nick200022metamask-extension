@@ -40,6 +40,7 @@ import {
   buildArtifactFilename,
   buildArtifactUrl,
 } from './utils';
+import { buildSentryLogsUrl } from './sentry-utils';
 
 export type BenchmarkEntry = {
   benchmarkName: string;
@@ -466,6 +467,38 @@ function extractDisplayName(benchmarkName: string): string {
 }
 
 /**
+ * Builds the cell content with health icon and links (artifact logs + Sentry).
+ *
+ * @param icon - Health icon (🟢, 🟡, or 🔴)
+ * @param logHref - Optional artifact log URL
+ * @param entry - Benchmark entry (for building Sentry link)
+ * @returns HTML string for table cell content
+ */
+function buildCellContent(
+  icon: string,
+  logHref: string | undefined,
+  entry: BenchmarkEntry | undefined,
+): string {
+  const branchName = process.env.BRANCH || process.env.GITHUB_REF_NAME;
+  const sentryUrl =
+    branchName && entry
+      ? buildSentryLogsUrl(branchName, undefined, {
+          browser: entry.platform,
+          buildType: entry.buildType,
+          benchmarkName: entry.benchmarkName,
+        })
+      : null;
+
+  const logsLink = logHref ? `<a href="${logHref}">[CI log]</a>` : '';
+  const sentryLinkHtml = sentryUrl
+    ? `<a href="${sentryUrl}">[Sentry log]</a>`
+    : '';
+
+  const links = [logsLink, sentryLinkHtml].filter(Boolean).join(' ');
+  return links ? `${icon} ${links}` : icon;
+}
+
+/**
  * Counts the number of failing and warning benchmark entries.
  *
  * @param allEntries - All benchmark entries to count.
@@ -556,9 +589,8 @@ export function buildBenchmarkSection(
               const health = computeEntryHealth(entry, baselineMetrics);
               const icon = HEALTH_ICON[health];
               const logHref = entry.artifactUrl ?? runUrl;
-              const cell = logHref
-                ? `${icon} <a href="${logHref}">[Show logs]</a>`
-                : icon;
+              const cell = buildCellContent(icon, logHref, entry);
+
               return `<td align="center">${cell}</td>`;
             })
             .join('');
@@ -711,9 +743,8 @@ function buildHealthMatrixHtml(
               `${e.platform}-${e.buildType}` === combo,
           );
           const logHref = entry?.artifactUrl;
-          const cell = logHref
-            ? `${icon} <a href="${logHref}">[logs]</a>`
-            : icon;
+          const cell = buildCellContent(icon, logHref, entry);
+
           return `<td align="center">${cell}</td>`;
         })
         .join('');
