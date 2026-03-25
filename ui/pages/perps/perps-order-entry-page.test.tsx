@@ -133,8 +133,6 @@ jest.mock('react-router-dom', () => ({
   },
 }));
 
-// eslint-disable-next-line import-x/first
-
 describe('PerpsOrderEntryPage', () => {
   const middlewares = [thunk];
   const mockStore = configureMockStore(middlewares);
