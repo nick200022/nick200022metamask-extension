@@ -34,9 +34,20 @@ pwTest.describe('Page Load Benchmark', () => {
     const pageLoads = parseInt(process.env.BENCHMARK_PAGE_LOADS || '10', 10);
 
     await benchmark.runBenchmark(testUrls, browserLoads, pageLoads);
+
+    // Save results in both formats for compatibility during transition
     await benchmark.saveResults(outputPath);
 
+    // Also save in performance benchmark format for unified processing
+    const perfBenchmarkPath = outputPath.replace(
+      'dapp-page-load-benchmark-results.json',
+      'benchmark-chrome-browserify-pageLoadBenchmark.json',
+    );
     const results = benchmark.calculateStatistics();
+    const perfFormat =
+      PageLoadBenchmark.convertToPerformanceBenchmarkFormat(results);
+    await fs.writeFile(perfBenchmarkPath, JSON.stringify(perfFormat, null, 2));
+
     expect(results.length).toBeGreaterThan(0);
 
     for (const summary of results) {

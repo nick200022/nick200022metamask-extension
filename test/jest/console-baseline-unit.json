@@ -1087,9 +1087,6 @@
     "ui/pages/confirmations/components/modals/advanced-gas-price-modal/advanced-gas-price-modal.test.tsx": {
       "Reselect: Identity function warnings": 3
     },
-    "ui/pages/confirmations/components/multilayer-fee-message/multi-layer-fee-message.test.js": {
-      "error: Warning: React does not recognize": 1
-    },
     "ui/pages/confirmations/components/pay-token-amount/pay-token-amount.test.tsx": {
       "Reselect: Identity function warnings": 3
     },
@@ -1589,8 +1586,9 @@
     "ui/pages/settings-v2/shared/display-nft-media-item.test.tsx": {
       "React: componentWill* lifecycle deprecations": 1
     },
-    "ui/pages/settings-v2/shared/settings-v2-header.test.tsx": {
-      "warn: \u26a0\ufe0f React Router Future Flag": 2
+    "ui/pages/settings-v2/shared/settings-v2-search-results.test.tsx": {
+      "warn: Icon \"dollar\" not found": 2,
+      "warn: Icon \"setting\" not found": 2
     },
     "ui/pages/settings-v2/transactions-tab/transactions-tab.test.tsx": {
       "React: componentWill* lifecycle deprecations": 1,

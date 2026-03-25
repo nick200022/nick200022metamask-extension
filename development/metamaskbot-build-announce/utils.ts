@@ -2,6 +2,10 @@
  * Cross-cutting utilities for the PR announcement comment builder.
  */
 
+import {
+  BENCHMARK_PLATFORMS,
+  BENCHMARK_BUILD_TYPES,
+} from '../../shared/constants/benchmarks';
 import type { HistoricalBaselineReference } from './historical-comparison';
 
 /**
@@ -210,9 +214,13 @@ export function resolveBaseline(
 export function extractPresetFromArtifactName(
   artifactFileName: string,
 ): string | undefined {
-  const match = artifactFileName.match(
-    /^benchmark-(?:chrome|firefox)-(?:browserify|webpack)-(.+)$/u,
+  const platforms = Object.values(BENCHMARK_PLATFORMS).join('|');
+  const buildTypes = Object.values(BENCHMARK_BUILD_TYPES).join('|');
+  const pattern = new RegExp(
+    `^benchmark-(?:${platforms})-(?:${buildTypes})-(.+)$`,
+    'u',
   );
+  const match = pattern.exec(artifactFileName);
   if (!match) {
     return undefined;
   }

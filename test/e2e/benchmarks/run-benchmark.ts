@@ -25,6 +25,7 @@ import {
   STARTUP_PRESETS,
   INTERACTION_PRESETS,
   USER_JOURNEY_PRESETS,
+  DAPP_PAGE_LOAD_PRESETS,
 } from './utils/constants';
 import {
   validateResultThresholds,
@@ -54,29 +55,36 @@ function supportsIterations(filePath: string): boolean {
  * - Registry keys are: 'loadNewAccount', 'onboardingImportWallet'
  *
  * @param fileName - Benchmark flow filename (e.g., 'standard-home', 'load-new-account')
+ * @param filePath - Full file path (to detect startup benchmarks)
  * @param preset - Preset name (e.g., 'startupStandardHome', 'interactionUserActions')
  * @param outputFilename - Output filename from --out arg (used to extract platform/buildType)
  * @returns Registry key (e.g., 'chrome-webpack-startupStandardHome', 'loadNewAccount')
  */
 function buildRegistryKey(
   fileName: string,
+  filePath: string,
   preset?: string,
   outputFilename?: string,
 ): string {
   const baseName = toCamelCase(fileName);
   const isStartup =
-    preset &&
-    Object.values(STARTUP_PRESETS).includes(
-      preset as (typeof STARTUP_PRESETS)[keyof typeof STARTUP_PRESETS],
-    );
+    (preset &&
+      Object.values(STARTUP_PRESETS).includes(
+        preset as (typeof STARTUP_PRESETS)[keyof typeof STARTUP_PRESETS],
+      )) ||
+    filePath.includes('/startup/');
 
-  if (isStartup && outputFilename) {
-    const outputBasename = path.basename(outputFilename, '.json');
-    const match = outputBasename.match(/^benchmark-([^-]+)-([^-]+)-/u);
-    if (match) {
-      const [, platform, buildType] = match;
-      return `${platform}-${buildType}-startup${baseName.charAt(0).toUpperCase()}${baseName.slice(1)}`;
+  if (isStartup) {
+    if (outputFilename) {
+      const outputBasename = path.basename(outputFilename, '.json');
+      const pattern = /^benchmark-([^-]+)-([^-]+)-/u;
+      const match = pattern.exec(outputBasename);
+      if (match) {
+        const [, platform, buildType] = match;
+        return `${platform}-${buildType}-startup${baseName.charAt(0).toUpperCase()}${baseName.slice(1)}`;
+      }
     }
+    return `startup${baseName.charAt(0).toUpperCase()}${baseName.slice(1)}`;
   }
 
   return baseName;
@@ -123,8 +131,8 @@ const PRESETS: Record<string, string[]> = {
     `${BENCHMARK_DIR}/interaction/confirm-tx.ts`,
     `${BENCHMARK_DIR}/interaction/bridge-user-actions.ts`,
   ],
-  // Playwright page-load benchmark (for local use; CI runs this separately)
-  pageLoadBenchmark: [
+  // Dapp page-load benchmark (Playwright-based; runs separately in CI)
+  [DAPP_PAGE_LOAD_PRESETS.PAGE_LOAD]: [
     'test/e2e/playwright/benchmark/dapp-page-load-benchmark.spec.ts',
   ],
 };
@@ -157,7 +165,12 @@ async function runBenchmarkFile(
   }
 
   const { run: runFn } = benchmark;
-  const registryKey = buildRegistryKey(fileName, preset, outputFilename);
+  const registryKey = buildRegistryKey(
+    fileName,
+    filePath,
+    preset,
+    outputFilename,
+  );
   const thresholdConfig = THRESHOLD_REGISTRY[registryKey];
   if (!thresholdConfig) {
     throw new Error(
@@ -314,7 +327,12 @@ async function main(): Promise<void> {
 
   for (const filePath of filesToRun) {
     const fileName = path.basename(filePath, path.extname(filePath));
-    const resultKey = buildRegistryKey(fileName, argv.preset, argv.out);
+    const resultKey = buildRegistryKey(
+      fileName,
+      filePath,
+      argv.preset,
+      argv.out,
+    );
 
     try {
       const result = await runBenchmarkFile(

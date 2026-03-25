@@ -1,9 +1,10 @@
 import type { ThresholdConfig } from '../../../../shared/constants/benchmarks';
-
-export {
+import {
   BENCHMARK_PLATFORMS,
   BENCHMARK_BUILD_TYPES,
 } from '../../../../shared/constants/benchmarks';
+
+export { BENCHMARK_PLATFORMS, BENCHMARK_BUILD_TYPES };
 export const STARTUP_PRESETS = {
   STANDARD_HOME: 'startupStandardHome',
   POWER_USER_HOME: 'startupPowerUserHome',
@@ -19,6 +20,10 @@ export const USER_JOURNEY_PRESETS = {
   ASSETS: 'userJourneyAssets',
   ACCOUNT_MANAGEMENT: 'userJourneyAccountManagement',
   TRANSACTIONS: 'userJourneyTransactions',
+} as const;
+
+export const DAPP_PAGE_LOAD_PRESETS = {
+  PAGE_LOAD: 'pageLoadBenchmark',
 } as const;
 
 export const DEFAULT_NUM_BROWSER_LOADS = 10;
@@ -273,14 +278,30 @@ const BRIDGE_USER_ACTIONS: ThresholdConfig = {
     ciMultiplier: DEFAULT_CI_MULTIPLIER,
   },
 };
+
+const DAPP_PAGE_LOAD: ThresholdConfig = {
+  pageLoadTime: {
+    p75: { warn: 1450, fail: 1700 },
+    p95: { warn: 1700, fail: 2000 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  domContentLoaded: {
+    p75: { warn: 1000, fail: 1200 },
+    p95: { warn: 1300, fail: 1500 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+  firstContentfulPaint: {
+    p75: { warn: 125, fail: 150 },
+    p95: { warn: 130, fail: 150 },
+    ciMultiplier: DEFAULT_CI_MULTIPLIER,
+  },
+};
 /* eslint-enable @typescript-eslint/naming-convention */
 
 /**
- * Base threshold configurations (platform-agnostic).
- * When adding a new benchmark, only add it here once.
- * Startup benchmarks will automatically expand to all platform combos.
+ * Threshold configurations for interaction and user journey benchmarks.
  */
-const BASE_THRESHOLDS = {
+const BENCHMARK_THRESHOLDS = {
   // Interaction benchmarks (run on all 4 combos, shared baseline)
   loadNewAccount: LOAD_NEW_ACCOUNT,
   confirmTx: CONFIRM_TX,
@@ -295,48 +316,53 @@ const BASE_THRESHOLDS = {
   sendTransactions: SEND_TRANSACTIONS,
   swap: SWAP,
 
-  // Startup benchmarks (will be expanded to all platform combos below)
+  // Dapp page load benchmarks (chrome-browserify)
+  dappPageLoad: DAPP_PAGE_LOAD,
+
+  // Startup benchmarks (fallback when platform/buildType not available)
   startupStandardHome: STANDARD_HOME,
   startupPowerUserHome: POWER_USER_HOME,
 };
 
 /**
- * Expands startup benchmark thresholds to all platform/buildType combinations.
- * Generates keys like 'chrome-browserify-startupStandardHome'.
+ * Startup benchmark configurations.
+ * Generated for all platform/buildType combos with platform-prefixed keys.
  */
-function expandStartupThresholds(): Record<string, ThresholdConfig> {
-  const platforms = ['chrome', 'firefox'] as const;
-  const buildTypes = ['browserify', 'webpack'] as const;
-  const expanded: Record<string, ThresholdConfig> = {};
+const STARTUP_BENCHMARK_CONFIGS = {
+  startupStandardHome: STANDARD_HOME,
+  startupPowerUserHome: POWER_USER_HOME,
+};
 
-  for (const [key, config] of Object.entries(BASE_THRESHOLDS)) {
-    if (key.startsWith('startup')) {
-      for (const platform of platforms) {
-        for (const buildType of buildTypes) {
-          expanded[`${platform}-${buildType}-${key}`] = config;
-        }
+/**
+ * Generates startup benchmark thresholds for all platform/buildType combinations.
+ * Creates keys like 'chrome-browserify-startupStandardHome'.
+ */
+function generateStartupThresholds(): Record<string, ThresholdConfig> {
+  const platforms = Object.values(BENCHMARK_PLATFORMS);
+  const buildTypes = Object.values(BENCHMARK_BUILD_TYPES);
+  const result: Record<string, ThresholdConfig> = {};
+
+  for (const [benchmarkName, config] of Object.entries(
+    STARTUP_BENCHMARK_CONFIGS,
+  )) {
+    for (const platform of platforms) {
+      for (const buildType of buildTypes) {
+        result[`${platform}-${buildType}-${benchmarkName}`] = config;
       }
     }
   }
 
-  return expanded;
+  return result;
 }
 
 /**
  * Registry of threshold configurations keyed by benchmark name (camelCase).
  *
  * To add a new benchmark:
- * 1. Define threshold config constant above (e.g., const MY_BENCHMARK = {...})
- * 2. Add to BASE_THRESHOLDS with camelCase key matching flow filename
- * 3. For startup: will automatically expand to 8 platform-combo entries
- * 4. For interaction/user journey: one entry works for all platforms
- *
- * Platform behavior:
- * - Startup: Each platform combo gets separate baseline (platform-specific performance)
- * - Interaction: All platforms share one baseline (platform-agnostic performance)
- * - User Journey: All platforms share one baseline (platform-agnostic performance)
+ * - Interaction/User Journey: Add to BENCHMARK_THRESHOLDS (works for all platforms)
+ * - Startup: Add to STARTUP_BENCHMARK_CONFIGS (auto-generates 8 platform-combo entries)
  */
 export const THRESHOLD_REGISTRY: Record<string, ThresholdConfig> = {
-  ...BASE_THRESHOLDS,
-  ...expandStartupThresholds(),
+  ...BENCHMARK_THRESHOLDS,
+  ...generateStartupThresholds(),
 };
