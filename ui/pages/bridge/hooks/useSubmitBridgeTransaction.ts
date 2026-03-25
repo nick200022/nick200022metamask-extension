@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
 import {
   formatChainIdToCaip,
-  formatChainIdToHex,
   getQuotesReceivedProperties,
   isCrossChain,
 } from '@metamask/bridge-controller';
@@ -10,7 +9,6 @@ import type { QuoteMetadata, QuoteResponse } from '@metamask/bridge-controller';
 import { isHardwareWallet } from '../../../../shared/lib/selectors';
 import { captureException } from '../../../../shared/lib/sentry';
 import {
-  isEip7702Supported,
   submitBridgeIntent,
   submitBridgeTx,
 } from '../../../ducks/bridge-status/actions';
@@ -33,12 +31,8 @@ import {
 } from '../../../contexts/hardware-wallets/HardwareWalletContext';
 import { isUserRejectedHardwareWalletError } from '../../../contexts/hardware-wallets/rpcErrorUtils';
 import { useBridgeNavigation } from '../../../hooks/bridge/useBridgeNavigation';
+import { type MetaMaskReduxDispatch } from '../../../store/store';
 import { useEnableMissingNetwork } from './useEnableMissingNetwork';
-import { useAsyncResult } from '../../../hooks/useAsync';
-import {
-  checkEip7702Support,
-  findAtomicBatchSupportForChain,
-} from '../../../../shared/lib/eip7702-support-utils';
 
 const ALLOWANCE_RESET_ERROR = 'Eth USDT allowance reset failed';
 const APPROVAL_TX_ERROR = 'Approve transaction failed';
@@ -76,12 +70,12 @@ export default function useSubmitBridgeTransaction() {
     navigateToHwSigningPage,
     navigateToActivityPage,
   } = useBridgeNavigation();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<MetaMaskReduxDispatch>();
   const hardwareWalletUsed = useSelector(isHardwareWallet);
 
   const smartTransactionsEnabled = useSelector(getIsStxEnabled);
   const fromAccount = useSelector(getFromAccount);
-  const { recommendedQuote, activeQuote } = useSelector(getBridgeQuotes);
+  const { recommendedQuote } = useSelector(getBridgeQuotes);
   const warnings = useSelector(
     (state) => getWarningLabels(state as BridgeAppState, Date.now()),
     shallowEqual,
@@ -135,15 +129,15 @@ export default function useSubmitBridgeTransaction() {
 
     try {
       if (intentData) {
-        dispatch(
-          await submitBridgeIntent({
+        await dispatch(
+          submitBridgeIntent({
             quoteResponse,
             accountAddress: fromAccount.address,
           }),
         );
       } else {
-        dispatch(
-          await submitBridgeTx(
+        await dispatch(
+          submitBridgeTx(
             fromAccount.address,
             quoteResponse,
             smartTransactionsEnabled,
@@ -167,7 +161,6 @@ export default function useSubmitBridgeTransaction() {
       }
     } finally {
       setIsSubmitting(false);
-      // TODO test with HW wallet
       dispatch(resetInputFields());
       dispatch(resetBridgeControllerAndCache());
     }
