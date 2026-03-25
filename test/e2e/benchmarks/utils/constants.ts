@@ -38,6 +38,7 @@ export const BENCHMARK_TYPE = {
   BENCHMARK: 'benchmark',
   PERFORMANCE: 'performance',
   USER_ACTION: 'userAction',
+  PAGE_LOAD: 'pageLoad',
 } as const;
 
 export const ALL_METRICS = {

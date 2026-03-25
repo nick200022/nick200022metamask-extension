@@ -1,7 +1,7 @@
 import path from 'path';
 import { promises as fs } from 'fs';
 import { test as pwTest, expect } from '@playwright/test';
-import { PageLoadBenchmark } from '../../page-objects/benchmark/dapp-page-load-benchmark';
+import { PageLoadBenchmark } from '../../benchmarks/flows/page-load/dapp-page-load-benchmark';
 import { DAPP_URL } from '../../constants';
 
 pwTest.describe('Page Load Benchmark', () => {
