@@ -8462,10 +8462,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/tron-wallet-snap@npm:@metamask-previews/tron-wallet-snap@1.24.0-preview-fd429fa":
-  version: 1.24.0-preview-fd429fa
-  resolution: "@metamask-previews/tron-wallet-snap@npm:1.24.0-preview-fd429fa"
-  checksum: 10/0fc0def471911738c1ba3d21f508ec9edb865624af3798781a307378772bc42ddc37b7427352ce7f5c9385c8b4df4ff1ad1ce137309358b9e259568b9719f3fe
+"@metamask/tron-wallet-snap@npm:^1.25.0":
+  version: 1.25.0
+  resolution: "@metamask/tron-wallet-snap@npm:1.25.0"
+  checksum: 10/f87a48d2c21b9ea72dfba368ef2a66c73e692d7dfadde60e2606d7f631defcf9b6481c23e2ce17404028c58906c9245e8a60e22921155dd0f747d8330dd2c118
   languageName: node
   linkType: hard
 
@@ -34095,7 +34095,7 @@ __metadata:
     "@metamask/test-snaps": "npm:^3.4.1"
     "@metamask/transaction-controller": "npm:^63.0.0"
     "@metamask/transaction-pay-controller": "npm:^17.1.0"
-    "@metamask/tron-wallet-snap": "npm:1.22.1"
+    "@metamask/tron-wallet-snap": "npm:^1.25.0"
     "@metamask/user-operation-controller": "npm:^41.1.0"
     "@metamask/utils": "npm:^11.10.0"
     "@ngraveio/bc-ur": "npm:^1.1.13"
