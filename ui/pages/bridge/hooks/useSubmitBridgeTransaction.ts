@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
 import {
   formatChainIdToCaip,
+  formatChainIdToHex,
   getQuotesReceivedProperties,
   isCrossChain,
 } from '@metamask/bridge-controller';
@@ -9,10 +10,15 @@ import type { QuoteMetadata, QuoteResponse } from '@metamask/bridge-controller';
 import { isHardwareWallet } from '../../../../shared/lib/selectors';
 import { captureException } from '../../../../shared/lib/sentry';
 import {
+  isEip7702Supported,
   submitBridgeIntent,
   submitBridgeTx,
 } from '../../../ducks/bridge-status/actions';
-import { setWasTxDeclined } from '../../../ducks/bridge/actions';
+import {
+  resetBridgeControllerAndCache,
+  resetInputFields,
+  setWasTxDeclined,
+} from '../../../ducks/bridge/actions';
 import {
   getBridgeQuotes,
   getFromAccount,
@@ -28,6 +34,11 @@ import {
 import { isUserRejectedHardwareWalletError } from '../../../contexts/hardware-wallets/rpcErrorUtils';
 import { useBridgeNavigation } from '../../../hooks/bridge/useBridgeNavigation';
 import { useEnableMissingNetwork } from './useEnableMissingNetwork';
+import { useAsyncResult } from '../../../hooks/useAsync';
+import {
+  checkEip7702Support,
+  findAtomicBatchSupportForChain,
+} from '../../../../shared/lib/eip7702-support-utils';
 
 const ALLOWANCE_RESET_ERROR = 'Eth USDT allowance reset failed';
 const APPROVAL_TX_ERROR = 'Approve transaction failed';
@@ -70,7 +81,7 @@ export default function useSubmitBridgeTransaction() {
 
   const smartTransactionsEnabled = useSelector(getIsStxEnabled);
   const fromAccount = useSelector(getFromAccount);
-  const { recommendedQuote } = useSelector(getBridgeQuotes);
+  const { recommendedQuote, activeQuote } = useSelector(getBridgeQuotes);
   const warnings = useSelector(
     (state) => getWarningLabels(state as BridgeAppState, Date.now()),
     shallowEqual,
@@ -124,31 +135,29 @@ export default function useSubmitBridgeTransaction() {
 
     try {
       if (intentData) {
-        await dispatch(
-          submitBridgeIntent({
+        dispatch(
+          await submitBridgeIntent({
             quoteResponse,
             accountAddress: fromAccount.address,
           }),
         );
-        navigateToActivityPage();
-        return;
-      }
-
-      await dispatch(
-        submitBridgeTx(
-          fromAccount.address,
-          quoteResponse,
-          smartTransactionsEnabled,
-          getQuotesReceivedProperties(
+      } else {
+        dispatch(
+          await submitBridgeTx(
+            fromAccount.address,
             quoteResponse,
-            // @ts-expect-error 'market_closed' will be added to QuoteWarning in the controller
-            warnings,
-            true,
-            recommendedQuote,
-            fromTokenBalanceInUsd,
+            smartTransactionsEnabled,
+            getQuotesReceivedProperties(
+              quoteResponse,
+              // @ts-expect-error 'market_closed' will be added to QuoteWarning in the controller
+              warnings,
+              true,
+              recommendedQuote,
+              fromTokenBalanceInUsd,
+            ),
           ),
-        ),
-      );
+        );
+      }
     } catch (e) {
       captureException(e);
       if (hardwareWalletUsed && isHardwareWalletUserRejection(e)) {
@@ -158,6 +167,9 @@ export default function useSubmitBridgeTransaction() {
       }
     } finally {
       setIsSubmitting(false);
+      // TODO test with HW wallet
+      dispatch(resetInputFields());
+      dispatch(resetBridgeControllerAndCache());
     }
 
     navigateToActivityPage();
