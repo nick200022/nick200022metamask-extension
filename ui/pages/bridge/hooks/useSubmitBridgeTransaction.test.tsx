@@ -20,6 +20,7 @@ import {
 import * as sharedSelectors from '../../../../shared/lib/selectors';
 import * as sentry from '../../../../shared/lib/sentry';
 import * as bridgeStatusActions from '../../../ducks/bridge-status/actions';
+import * as bridgeActions from '../../../ducks/bridge/actions';
 import { setBackgroundConnection } from '../../../store/background-connection';
 import { HardwareWalletProvider } from '../../../contexts/hardware-wallets';
 import useSubmitBridgeTransaction from './useSubmitBridgeTransaction';
@@ -169,12 +170,19 @@ const submitTxSpy = jest.spyOn(bridgeStatusActions, 'submitBridgeTx');
 const submitIntentSpy = jest.spyOn(bridgeStatusActions, 'submitBridgeIntent');
 const isHardwareWalletSpy = sharedSelectors.isHardwareWallet as jest.Mock;
 const captureExceptionSpy = jest.spyOn(sentry, 'captureException');
+const mockResetState = jest.fn();
+const resetInputFieldsSpy = jest.spyOn(bridgeActions, 'resetInputFields');
+const resetBridgeControllerAndCacheSpy = jest.spyOn(
+  bridgeActions,
+  'resetBridgeControllerAndCache',
+);
 
 setBackgroundConnection({
   submitTx: submitTxSpy,
   submitIntent: submitIntentSpy,
   getStatePatches: jest.fn(),
   setEnabledAllPopularNetworks: jest.fn(),
+  resetState: () => mockResetState(),
 } as never);
 
 describe('ui/pages/bridge/hooks/useSubmitBridgeTransaction', () => {
@@ -223,6 +231,9 @@ describe('ui/pages/bridge/hooks/useSubmitBridgeTransaction', () => {
         ]
       `);
       expect(result.current.isSubmitting).toBe(false);
+      expect(resetInputFieldsSpy).toHaveBeenCalledTimes(1);
+      expect(resetBridgeControllerAndCacheSpy).toHaveBeenCalledTimes(1);
+      expect(mockResetState).toHaveBeenCalledTimes(1);
     });
 
     it('executes EVM bridge transaction with no approval', async () => {
@@ -241,6 +252,9 @@ describe('ui/pages/bridge/hooks/useSubmitBridgeTransaction', () => {
 
       expect(submitTxSpy.mock.calls).toMatchSnapshot();
       expect(result.current.isSubmitting).toBe(false);
+      expect(resetInputFieldsSpy).toHaveBeenCalledTimes(1);
+      expect(resetBridgeControllerAndCacheSpy).toHaveBeenCalledTimes(1);
+      expect(mockResetState).toHaveBeenCalledTimes(1);
     });
 
     it('routes to activity tab after EVM bridge transaction', async () => {
@@ -276,6 +290,9 @@ describe('ui/pages/bridge/hooks/useSubmitBridgeTransaction', () => {
 
       expect(result.current.isSubmitting).toBe(false);
       expect(submitTxSpy).toHaveBeenCalled();
+      expect(resetInputFieldsSpy).toHaveBeenCalledTimes(1);
+      expect(resetBridgeControllerAndCacheSpy).toHaveBeenCalledTimes(1);
+      expect(mockResetState).toHaveBeenCalledTimes(1);
     });
 
     it('routes to awaiting signatures for hardware wallets', async () => {
@@ -326,6 +343,9 @@ describe('ui/pages/bridge/hooks/useSubmitBridgeTransaction', () => {
       `);
       expect(result.current.isSubmitting).toBe(false);
       expect(submitTxSpy).toHaveBeenCalledTimes(1);
+      expect(resetInputFieldsSpy).toHaveBeenCalledTimes(1);
+      expect(resetBridgeControllerAndCacheSpy).toHaveBeenCalledTimes(1);
+      expect(mockResetState).toHaveBeenCalledTimes(1);
     });
 
     it('returns early if hardware device is not ready', async () => {
@@ -356,6 +376,9 @@ describe('ui/pages/bridge/hooks/useSubmitBridgeTransaction', () => {
       expect(result.current.isSubmitting).toBe(false);
       expect(submitTxSpy).not.toHaveBeenCalled();
       expect(mockUseNavigate).not.toHaveBeenCalled();
+      expect(resetInputFieldsSpy).not.toHaveBeenCalled();
+      expect(resetBridgeControllerAndCacheSpy).not.toHaveBeenCalled();
+      expect(mockResetState).not.toHaveBeenCalled();
     });
 
     it('submits intent quotes via submitBridgeIntent', async () => {
@@ -399,6 +422,9 @@ describe('ui/pages/bridge/hooks/useSubmitBridgeTransaction', () => {
           },
         },
       );
+      expect(resetInputFieldsSpy).toHaveBeenCalledTimes(1);
+      expect(resetBridgeControllerAndCacheSpy).toHaveBeenCalledTimes(1);
+      expect(mockResetState).toHaveBeenCalledTimes(1);
     });
 
     it('routes to activity with replace when non-HW intent submission fails', async () => {
@@ -446,6 +472,9 @@ describe('ui/pages/bridge/hooks/useSubmitBridgeTransaction', () => {
             },
           },
         );
+        expect(resetInputFieldsSpy).toHaveBeenCalledTimes(1);
+        expect(resetBridgeControllerAndCacheSpy).toHaveBeenCalledTimes(1);
+        expect(mockResetState).toHaveBeenCalledTimes(1);
       } finally {
         consoleErrorSpy.mockRestore();
       }
@@ -494,6 +523,9 @@ describe('ui/pages/bridge/hooks/useSubmitBridgeTransaction', () => {
           },
         },
       );
+      expect(resetInputFieldsSpy).toHaveBeenCalledTimes(1);
+      expect(resetBridgeControllerAndCacheSpy).toHaveBeenCalledTimes(1);
+      expect(mockResetState).toHaveBeenCalledTimes(1);
     });
   });
 });
