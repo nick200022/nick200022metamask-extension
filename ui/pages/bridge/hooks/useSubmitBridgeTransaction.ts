@@ -12,7 +12,11 @@ import {
   submitBridgeIntent,
   submitBridgeTx,
 } from '../../../ducks/bridge-status/actions';
-import { setWasTxDeclined } from '../../../ducks/bridge/actions';
+import {
+  resetBridgeControllerAndCache,
+  resetInputFields,
+  setWasTxDeclined,
+} from '../../../ducks/bridge/actions';
 import {
   getBridgeQuotes,
   getFromAccount,
@@ -27,6 +31,7 @@ import {
 } from '../../../contexts/hardware-wallets/HardwareWalletContext';
 import { isUserRejectedHardwareWalletError } from '../../../contexts/hardware-wallets/rpcErrorUtils';
 import { useBridgeNavigation } from '../../../hooks/bridge/useBridgeNavigation';
+import { type MetaMaskReduxDispatch } from '../../../store/store';
 import { useEnableMissingNetwork } from './useEnableMissingNetwork';
 
 const ALLOWANCE_RESET_ERROR = 'Eth USDT allowance reset failed';
@@ -65,7 +70,7 @@ export default function useSubmitBridgeTransaction() {
     navigateToHwSigningPage,
     navigateToActivityPage,
   } = useBridgeNavigation();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<MetaMaskReduxDispatch>();
   const hardwareWalletUsed = useSelector(isHardwareWallet);
 
   const smartTransactionsEnabled = useSelector(getIsStxEnabled);
@@ -130,25 +135,23 @@ export default function useSubmitBridgeTransaction() {
             accountAddress: fromAccount.address,
           }),
         );
-        navigateToActivityPage();
-        return;
-      }
-
-      await dispatch(
-        submitBridgeTx(
-          fromAccount.address,
-          quoteResponse,
-          smartTransactionsEnabled,
-          getQuotesReceivedProperties(
+      } else {
+        await dispatch(
+          submitBridgeTx(
+            fromAccount.address,
             quoteResponse,
-            // @ts-expect-error 'market_closed' will be added to QuoteWarning in the controller
-            warnings,
-            true,
-            recommendedQuote,
-            fromTokenBalanceInUsd,
+            smartTransactionsEnabled,
+            getQuotesReceivedProperties(
+              quoteResponse,
+              // @ts-expect-error 'market_closed' will be added to QuoteWarning in the controller
+              warnings,
+              true,
+              recommendedQuote,
+              fromTokenBalanceInUsd,
+            ),
           ),
-        ),
-      );
+        );
+      }
     } catch (e) {
       captureException(e);
       if (hardwareWalletUsed && isHardwareWalletUserRejection(e)) {
@@ -158,6 +161,8 @@ export default function useSubmitBridgeTransaction() {
       }
     } finally {
       setIsSubmitting(false);
+      dispatch(resetInputFields());
+      dispatch(resetBridgeControllerAndCache());
     }
 
     navigateToActivityPage();
