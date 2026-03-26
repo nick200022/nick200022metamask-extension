@@ -880,6 +880,7 @@
     "previousMigrationVersion": "number",
     "productTour": "string",
     "quoteFetchError": "null",
+    "tokenWarnings": "array",
     "quoteRequest": {
       "srcTokenAddress": "string"
     },

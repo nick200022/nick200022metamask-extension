@@ -7,12 +7,14 @@ import type {
   NetworkControllerGetNetworkClientByIdAction,
   NetworkControllerGetStateAction,
 } from '@metamask/network-controller';
-import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
-import {
-  type TransactionControllerGetStateAction,
-  type TransactionControllerIsAtomicBatchSupportedAction,
+import type {
+  TransactionControllerAddTransactionAction,
+  TransactionControllerGetStateAction,
+  TransactionControllerEstimateGasFeeAction,
+  TransactionControllerIsAtomicBatchSupportedAction,
   TransactionControllerTransactionConfirmedEvent,
   TransactionControllerTransactionFailedEvent,
+  TransactionControllerUpdateTransactionAction,
 } from '@metamask/transaction-controller';
 import type {
   BridgeBackgroundAction,
@@ -29,11 +31,13 @@ type AllowedActions =
   | HandleSnapRequest
   | TransactionControllerGetStateAction
   | TransactionControllerIsAtomicBatchSupportedAction
+  | TransactionControllerAddTransactionAction
+  | TransactionControllerEstimateGasFeeAction
+  | TransactionControllerUpdateTransactionAction
   | BridgeControllerAction<BridgeBackgroundAction.TRACK_METAMETRICS_EVENT>
   | BridgeControllerAction<BridgeBackgroundAction.STOP_POLLING_FOR_QUOTES>
   | GetGasFeeState
   | AccountsControllerGetAccountByAddressAction
-  | RemoteFeatureFlagControllerGetStateAction
   | KeyringControllerSignTypedMessageAction
   | AuthenticationControllerGetBearerTokenAction;
 
@@ -78,7 +82,9 @@ export function getBridgeStatusControllerMessenger(
       'SnapController:handleRequest',
       'TransactionController:getState',
       'TransactionController:isAtomicBatchSupported',
-      'RemoteFeatureFlagController:getState',
+      'TransactionController:addTransaction',
+      'TransactionController:estimateGasFee',
+      'TransactionController:updateTransaction',
       'AuthenticationController:getBearerToken',
     ],
     events: [
