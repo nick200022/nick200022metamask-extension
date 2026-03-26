@@ -233,7 +233,7 @@ describe('computeEntryHealth', () => {
 
     it('returns fail when values exceed the absolute fail threshold', () => {
       const entry = makeEntry({
-        benchmarkName: 'chrome-browserify-startupStandardHome',
+        benchmarkName: 'startupStandardHome',
         presetName: 'startupStandardHome',
         mean: { uiStartup: 4000 },
         stdDev: { uiStartup: 200 },
@@ -245,7 +245,7 @@ describe('computeEntryHealth', () => {
 
     it('returns warn when values exceed warn but not fail threshold', () => {
       const entry = makeEntry({
-        benchmarkName: 'chrome-browserify-startupStandardHome',
+        benchmarkName: 'startupStandardHome',
         presetName: 'startupStandardHome',
         mean: { uiStartup: 2800 },
         stdDev: { uiStartup: 100 },
@@ -526,7 +526,7 @@ describe('buildBenchmarkSection', () => {
     });
 
     expect(html).toContain(COMPARISON_SEVERITY.Warn.icon);
-    expect(html).toContain('chrome-browserify-startupStandardHome');
+    expect(html).toContain('startupStandardHome');
   });
 
   it('uses the platform-specific baseline, not the first matching key', () => {
@@ -583,7 +583,7 @@ describe('buildBenchmarkSection', () => {
 
   it('shows 🔴 failure badge when Layer 1 absolute fail threshold is exceeded', () => {
     const entry = makeEntry({
-      benchmarkName: 'chrome-browserify-startupStandardHome',
+      benchmarkName: 'startupStandardHome',
       presetName: 'startupStandardHome',
       mean: { uiStartup: 4000 },
       stdDev: { uiStartup: 200 },
@@ -624,6 +624,112 @@ describe('buildBenchmarkSection', () => {
       expect.stringContaining('Failed to build CrashSection'),
     );
     consoleSpy.mockRestore();
+  });
+
+  describe('timer details', () => {
+    it('shows only failing/warning timers when entry has multiple timers', () => {
+      const entry = makeEntry({
+        benchmarkName: 'swap',
+        mean: {
+          openSwapPageFromHome: 310,
+          fetchAndDisplaySwapQuotes: 2500, // Exceeds warn threshold (2000)
+        },
+        p75: {
+          openSwapPageFromHome: 340,
+          fetchAndDisplaySwapQuotes: 2500, // Exceeds warn threshold (2000)
+        },
+        p95: {
+          openSwapPageFromHome: 400,
+          fetchAndDisplaySwapQuotes: 4000, // Exceeds fail threshold (3500)
+        },
+      });
+
+      const html = buildBenchmarkSection(withEntries([entry]), 'Test');
+
+      // Should only show failing timer, not the passing one
+      expect(html).not.toContain('<code>openSwapPageFromHome</code>');
+      expect(html).toContain('<code>fetchAndDisplaySwapQuotes</code>');
+      expect(html).toContain('<ul');
+    });
+
+    it('shows [Show logs] without icon when timers are present', () => {
+      const entry = makeEntry({
+        benchmarkName: 'swap',
+        mean: { timer1: 100, timer2: 200 },
+        p75: { timer1: 110, timer2: 220 },
+        p95: { timer1: 120, timer2: 240 },
+      });
+
+      const html = buildBenchmarkSection(
+        withEntries([entry]),
+        'Test',
+        undefined,
+        'https://github.com/actions/runs/123',
+      );
+      expect(html).not.toMatch(/🟢 <a href=.*\[Show logs\]<br\/>/u);
+    });
+
+    it('shows icon with [Show logs] when no timers present', () => {
+      const entry = makeEntry({
+        benchmarkName: 'loadNewAccount',
+        mean: {},
+        p75: {},
+        p95: {},
+        artifactUrl: 'https://example.com/artifact.json',
+      });
+
+      const html = buildBenchmarkSection(withEntries([entry]), 'Test');
+
+      expect(html).toContain('[Show logs]');
+      expect(html).toContain(COMPARISON_SEVERITY.Pass.icon);
+      expect(html).not.toContain('<ul');
+    });
+
+    it('shows per-timer traffic lights based on thresholds (only warnings/failures)', () => {
+      const entry = makeEntry({
+        benchmarkName: 'onboardingImportWallet',
+        mean: {
+          importWalletToSocialScreen: 1000,
+          doneButtonToHomeScreen: 15000, // Exceeds fail threshold (14000)
+        },
+        p75: {
+          importWalletToSocialScreen: 1200,
+          doneButtonToHomeScreen: 15000, // Exceeds fail threshold (14000)
+        },
+        p95: {
+          importWalletToSocialScreen: 1500,
+          doneButtonToHomeScreen: 22000, // Exceeds fail threshold (21000)
+        },
+      });
+
+      const html = buildBenchmarkSection(withEntries([entry]), 'Test');
+
+      // Should only show failing timer, not the passing one
+      expect(html).not.toContain('<code>importWalletToSocialScreen</code>');
+      expect(html).toContain('<code>doneButtonToHomeScreen</code>');
+      expect(html).toMatch(/<li>🔴/u);
+    });
+
+    it('does not show timer details for benchmarks without timer data', () => {
+      const entry = makeEntry({
+        benchmarkName: 'startupStandardHome',
+        mean: { uiStartup: 1500 },
+        p75: { uiStartup: 1600 },
+        p95: { uiStartup: 1800 },
+      });
+
+      const html = buildBenchmarkSection(
+        withEntries([entry]),
+        'Test',
+        undefined,
+        'https://github.com/actions/runs/123',
+      );
+
+      expect(html).toContain(COMPARISON_SEVERITY.Pass.icon);
+      expect(html).toContain('[Show logs]');
+      expect(html).not.toContain('<code>uiStartup</code>');
+      expect(html).not.toContain('<ul');
+    });
   });
 });
 
@@ -682,12 +788,18 @@ describe('buildPerformanceBenchmarksSection', () => {
     const html = await buildPerformanceBenchmarksSection(HOST);
 
     expect(html).toContain(
-      `<summary>⚡ Performance Benchmarks (vs. main) (${COMPARISON_SEVERITY.Pass.icon} pass · ${COMPARISON_SEVERITY.Warn.icon} warn · ${COMPARISON_SEVERITY.Regression.icon} fail)</summary>`,
+      `<summary>⚡ Performance Benchmarks (${COMPARISON_SEVERITY.Pass.icon} pass · ${COMPARISON_SEVERITY.Warn.icon} warn · ${COMPARISON_SEVERITY.Regression.icon} fail)</summary>`,
     );
   });
 
-  it('includes commit information with hash and date', async () => {
-    process.env.GITHUB_SHA = 'abc1234567890def';
+  it('includes commit information with hash and date from baseline', async () => {
+    jest
+      .spyOn(historicalComparison, 'fetchHistoricalPerformanceDataFromMain')
+      .mockResolvedValue({
+        baseline: {},
+        latestCommit: 'abc1234567890def',
+        latestTimestamp: 1700000000, // Unix timestamp in seconds
+      });
     mockFetch.mockResolvedValue({
       ok: true,
       json: () => Promise.resolve(MOCK_PAYLOAD),
@@ -695,17 +807,19 @@ describe('buildPerformanceBenchmarksSection', () => {
 
     const html = await buildPerformanceBenchmarksSection(HOST);
 
-    expect(html).toContain('**Current Commit**:');
+    expect(html).toContain('<strong>Baseline (latest main)</strong>');
     expect(html).toContain('abc1234');
-    expect(html).toContain('**Date**:');
-
-    delete process.env.GITHUB_SHA;
+    expect(html).toContain('<strong>Date</strong>');
   });
 
-  it('links commit hash when GitHub env vars are available', async () => {
-    process.env.GITHUB_SHA = 'abc1234567890def';
-    process.env.GITHUB_SERVER_URL = 'https://github.com';
-    process.env.GITHUB_REPOSITORY = 'MetaMask/metamask-extension';
+  it('links commit hash from baseline data', async () => {
+    jest
+      .spyOn(historicalComparison, 'fetchHistoricalPerformanceDataFromMain')
+      .mockResolvedValue({
+        baseline: {},
+        latestCommit: 'abc1234567890def',
+        latestTimestamp: 1700000000,
+      });
     mockFetch.mockResolvedValue({
       ok: true,
       json: () => Promise.resolve(MOCK_PAYLOAD),
@@ -713,14 +827,12 @@ describe('buildPerformanceBenchmarksSection', () => {
 
     const html = await buildPerformanceBenchmarksSection(HOST);
 
-    expect(html).toContain('[abc1234]');
+    expect(html).toContain(
+      '<a href="https://github.com/MetaMask/metamask-extension/commit/abc1234567890def">abc1234</a>',
+    );
     expect(html).toContain(
       'https://github.com/MetaMask/metamask-extension/commit/abc1234567890def',
     );
-
-    delete process.env.GITHUB_SHA;
-    delete process.env.GITHUB_SERVER_URL;
-    delete process.env.GITHUB_REPOSITORY;
   });
 
   it('includes build logs link when available', async () => {
@@ -735,7 +847,9 @@ describe('buildPerformanceBenchmarksSection', () => {
     const html = await buildPerformanceBenchmarksSection(HOST);
 
     expect(html).toContain('Pipeline');
-    expect(html).toContain('[98765]');
+    expect(html).toContain(
+      '<a href="https://github.com/MetaMask/metamask-extension/actions/runs/98765">98765</a>',
+    );
     expect(html).toContain(
       'https://github.com/MetaMask/metamask-extension/actions/runs/98765',
     );
@@ -762,9 +876,13 @@ describe('buildPerformanceBenchmarksSection', () => {
     jest
       .spyOn(historicalComparison, 'fetchHistoricalPerformanceDataFromMain')
       .mockResolvedValue({
-        'interactionUserActions/loadNewAccount': {
-          loadNewAccount: { mean: 540, stdDev: 30, p75: 540, p95: 600 },
+        baseline: {
+          'interactionUserActions/loadNewAccount': {
+            loadNewAccount: { mean: 540, stdDev: 30, p75: 540, p95: 600 },
+          },
         },
+        latestCommit: 'abc123',
+        latestTimestamp: 1700000000, // Unix timestamp in seconds
       });
 
     const html = await buildPerformanceBenchmarksSection(HOST);
@@ -775,9 +893,11 @@ describe('buildPerformanceBenchmarksSection', () => {
     const originalCI = process.env.CI;
 
     const FAILING_PAYLOAD = {
-      'chrome-browserify-startupStandardHome': {
+      startupStandardHome: {
         testTitle: 'standard-home',
         persona: 'standard',
+        platform: 'chrome',
+        buildType: 'browserify',
         mean: { uiStartup: 4500 },
         min: { uiStartup: 3000 },
         max: { uiStartup: 7000 },
@@ -807,12 +927,12 @@ describe('buildPerformanceBenchmarksSection', () => {
 
       const html = await buildPerformanceBenchmarksSection(HOST);
 
-      expect(html).toContain('chrome-browserify-startupStandardHome');
+      expect(html).toContain('startupStandardHome');
       expect(html).toContain(COMPARISON_SEVERITY.Regression.icon);
       expect(html).toContain('uiStartup');
     });
 
-    it('renders the regression details collapsible with the worst label and log link', async () => {
+    it('renders the regression details inline with the worst label and log link', async () => {
       mockFetch.mockResolvedValue({
         ok: true,
         json: () => Promise.resolve(FAILING_PAYLOAD),
@@ -820,8 +940,8 @@ describe('buildPerformanceBenchmarksSection', () => {
 
       const html = await buildPerformanceBenchmarksSection(HOST);
 
-      expect(html).toContain('View regression details');
-      expect(html).toContain('chrome-browserify-startupStandardHome');
+      expect(html).toContain('Regressions');
+      expect(html).toContain('startupStandardHome');
     });
 
     it('exercises getEntryRegressions with baseline data when entry is non-pass', async () => {
@@ -833,14 +953,18 @@ describe('buildPerformanceBenchmarksSection', () => {
       jest
         .spyOn(historicalComparison, 'fetchHistoricalPerformanceDataFromMain')
         .mockResolvedValue({
-          'pageLoad/chrome-browserify-startupStandardHome': {
-            uiStartup: { mean: 1600, stdDev: 100, p75: 1700, p95: 1900 },
+          baseline: {
+            'pageLoad/chrome-browserify-startupStandardHome': {
+              uiStartup: { mean: 1600, stdDev: 100, p75: 1700, p95: 1900 },
+            },
           },
+          latestCommit: 'abc123',
+          latestTimestamp: 1700000000,
         });
 
       const html = await buildPerformanceBenchmarksSection(HOST);
 
-      expect(html).toContain('chrome-browserify-startupStandardHome');
+      expect(html).toContain('startupStandardHome');
       expect(html).toContain(COMPARISON_SEVERITY.Regression.icon);
     });
   });
@@ -868,8 +992,14 @@ describe('buildPerformanceBenchmarksSection', () => {
       }
     });
 
-    it('includes commit hash and date in the section', async () => {
-      process.env.GITHUB_SHA = 'abc1234567890def';
+    it('includes commit hash and date in the section from baseline', async () => {
+      jest
+        .spyOn(historicalComparison, 'fetchHistoricalPerformanceDataFromMain')
+        .mockResolvedValue({
+          baseline: {},
+          latestCommit: 'abc1234567890def',
+          latestTimestamp: 1700000000000,
+        });
       mockFetch.mockResolvedValue({
         ok: true,
         json: () => Promise.resolve(MOCK_PAYLOAD),
@@ -877,15 +1007,19 @@ describe('buildPerformanceBenchmarksSection', () => {
 
       const html = await buildPerformanceBenchmarksSection(HOST);
 
-      expect(html).toContain('**Current Commit**:');
+      expect(html).toContain('<strong>Baseline (latest main)</strong>');
       expect(html).toContain('abc1234');
-      expect(html).toContain('**Date**:');
+      expect(html).toContain('<strong>Date</strong>');
     });
 
-    it('links commit hash when GitHub env vars are set', async () => {
-      process.env.GITHUB_SHA = 'abc1234567890def';
-      process.env.GITHUB_SERVER_URL = 'https://github.com';
-      process.env.GITHUB_REPOSITORY = 'MetaMask/metamask-extension';
+    it('links commit hash from baseline data', async () => {
+      jest
+        .spyOn(historicalComparison, 'fetchHistoricalPerformanceDataFromMain')
+        .mockResolvedValue({
+          baseline: {},
+          latestCommit: 'abc1234567890def',
+          latestTimestamp: 1700000000000,
+        });
       mockFetch.mockResolvedValue({
         ok: true,
         json: () => Promise.resolve(MOCK_PAYLOAD),
@@ -893,7 +1027,9 @@ describe('buildPerformanceBenchmarksSection', () => {
 
       const html = await buildPerformanceBenchmarksSection(HOST);
 
-      expect(html).toContain('[abc1234]');
+      expect(html).toContain(
+        '<a href="https://github.com/MetaMask/metamask-extension/commit/abc1234567890def">abc1234</a>',
+      );
       expect(html).toContain(
         'https://github.com/MetaMask/metamask-extension/commit/abc1234567890def',
       );
@@ -911,7 +1047,9 @@ describe('buildPerformanceBenchmarksSection', () => {
       const html = await buildPerformanceBenchmarksSection(HOST);
 
       expect(html).toContain('Pipeline');
-      expect(html).toContain('[12345]');
+      expect(html).toContain(
+        '<a href="https://github.com/MetaMask/metamask-extension/actions/runs/12345">12345</a>',
+      );
       expect(html).toContain(
         'https://github.com/MetaMask/metamask-extension/actions/runs/12345',
       );
@@ -921,9 +1059,11 @@ describe('buildPerformanceBenchmarksSection', () => {
 
   describe('health matrix structure', () => {
     const MATRIX_PAYLOAD = {
-      'chrome-browserify-startupStandardHome': {
+      startupStandardHome: {
         testTitle: 'standard-home',
         persona: 'standard',
+        platform: 'chrome',
+        buildType: 'browserify',
         mean: { uiStartup: 4500 },
         stdDev: { uiStartup: 500 },
         p75: { uiStartup: 4500 },
@@ -959,7 +1099,7 @@ describe('buildPerformanceBenchmarksSection', () => {
 
       const html = await buildPerformanceBenchmarksSection(HOST);
 
-      expect(html).toContain('[logs]');
+      expect(html).toContain('startupStandardHome');
       expect(html).toContain('<a href=');
     });
   });

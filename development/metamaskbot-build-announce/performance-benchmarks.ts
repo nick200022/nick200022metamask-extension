@@ -29,7 +29,10 @@ import {
   COMPARISON_SEVERITY,
 } from './comparison-utils';
 import type { ComparisonSeverity } from './comparison-utils';
-import type { HistoricalBaselineReference } from './historical-comparison';
+import type {
+  HistoricalBaselineReference,
+  HistoricalBaselineResult,
+} from './historical-comparison';
 import { fetchHistoricalPerformanceDataFromMain } from './historical-comparison';
 import {
   resolveBaseline,
@@ -39,7 +42,6 @@ import {
   buildArtifactUrl,
 } from './utils';
 
-/** A parsed benchmark entry with its name, preset, platform, buildType, and stats. */
 export type BenchmarkEntry = {
   benchmarkName: string;
   presetName: string;
@@ -292,7 +294,6 @@ function checkMetricPercentiles(
       baselineVal,
       DEFAULT_RELATIVE_THRESHOLDS,
     );
-    // Layer 2: cap at Warn for both regression and warn severities.
     if (
       cmp.severity === COMPARISON_SEVERITY.Regression.value ||
       cmp.severity === COMPARISON_SEVERITY.Warn.value
@@ -351,7 +352,6 @@ export function computeEntryHealth(
       continue;
     }
     const health = checkMetricPercentiles(entry, metric, baselineMetric);
-    // checkMetricPercentiles already caps at Warn (Layer 2 semantics).
     if (health === EntryHealth.Warn) {
       worst = EntryHealth.Warn;
     }
@@ -484,7 +484,6 @@ function buildHealthMap(
  * @param benchmarkName
  */
 function extractDisplayName(benchmarkName: string): string {
-  // Match pattern: platform-buildType-metricName (for startup benchmarks)
   const match = benchmarkName.match(
     /^(?:chrome|firefox)-(?:browserify|webpack)-(.+)$/u,
   );
@@ -501,9 +500,10 @@ function extractDisplayName(benchmarkName: string): string {
 function countHealthEntries(
   allEntries: BenchmarkEntry[],
   baseline?: HistoricalBaselineReference,
-): { failures: number; warnings: number } {
+): { passes: number; failures: number; warnings: number } {
   const presetComboMap = buildHealthMap(allEntries, baseline);
 
+  let passes = 0;
   let failures = 0;
   let warnings = 0;
   for (const health of presetComboMap.values()) {
@@ -511,9 +511,94 @@ function countHealthEntries(
       failures += 1;
     } else if (health === EntryHealth.Warn) {
       warnings += 1;
+    } else if (health === EntryHealth.Pass) {
+      passes += 1;
     }
   }
-  return { failures, warnings };
+  return { passes, failures, warnings };
+}
+
+/**
+ * Formats timer details from StatisticalResult into a readable HTML list with traffic lights.
+ * Only returns timer breakdown if entry has multiple timers (user journey benchmarks).
+ *
+ * @param entry - Benchmark entry with all stats (mean, p75, p95)
+ * @param baselineMetrics - Historical baseline for comparison (optional)
+ * @param logHref
+ * @returns HTML string with timer breakdown, or empty string if single timer
+ */
+function formatTimerDetails(
+  entry: BenchmarkEntry,
+  baselineMetrics: HistoricalBaselineReference[string] | undefined,
+  logHref?: string,
+): string {
+  const timerCount = Object.keys(entry.mean).length;
+
+  if (timerCount <= 1) {
+    return '';
+  }
+
+  const thresholdConfig = THRESHOLD_REGISTRY[entry.benchmarkName];
+
+  const entries = Object.entries(entry.mean)
+    .map(([metricName, meanValue]) => {
+      let icon = HEALTH_ICON[EntryHealth.Pass];
+      let hasIssue = false;
+
+      if (thresholdConfig?.[metricName]) {
+        const metricResult = {
+          p75: { [metricName]: entry.p75[metricName] },
+          p95: { [metricName]: entry.p95[metricName] },
+        } as BenchmarkResults;
+
+        const { violations } = validateResultThresholds(metricResult, {
+          [metricName]: thresholdConfig[metricName],
+        });
+
+        const hasFail = violations.some(
+          (v) => v.severity === THRESHOLD_SEVERITY.Fail,
+        );
+        const hasWarn = violations.some(
+          (v) => v.severity === THRESHOLD_SEVERITY.Warn,
+        );
+
+        if (hasFail) {
+          icon = HEALTH_ICON[EntryHealth.Fail];
+          hasIssue = true;
+        } else if (hasWarn) {
+          icon = HEALTH_ICON[EntryHealth.Warn];
+          hasIssue = true;
+        }
+      }
+
+      if (
+        icon === HEALTH_ICON[EntryHealth.Pass] &&
+        baselineMetrics?.[metricName]
+      ) {
+        const health = checkMetricPercentiles(
+          entry,
+          metricName,
+          baselineMetrics[metricName],
+        );
+        if (health === EntryHealth.Warn) {
+          icon = HEALTH_ICON[EntryHealth.Warn];
+          hasIssue = true;
+        }
+      }
+
+      if (!hasIssue) {
+        return null;
+      }
+
+      const logsLink = logHref ? ` <a href="${logHref}">[Show logs]</a>` : '';
+      return `<li>${icon} <code>${metricName}</code>${logsLink}</li>`;
+    })
+    .filter((item) => item !== null)
+    .join('');
+
+  return entries
+    ? `<ul style="text-align: left; margin: 4px 0 8px 0; list-style: none; padding-left: 8px;">${entries}</ul>`
+    : '';
 }
 
 /**
@@ -548,7 +633,6 @@ export function buildBenchmarkSection(
         ? ` ${HEALTH_ICON[EntryHealth.Fail]} ${sectionCounts.failures}`
         : '';
 
-    // Build entry lookup: benchmarkName|platform-buildType → entry
     const entryLookup = new Map<string, BenchmarkEntry>();
     for (const entry of entries) {
       entryLookup.set(
@@ -565,7 +649,7 @@ export function buildBenchmarkSection(
 
     let sectionBody = '';
     if (benchmarkNames.length > 0 && orderedCombos.length > 0) {
-      const headerRow = `<tr><th>Metrics</th>${orderedCombos
+      const headerRow = `<tr><th>Benchmark</th>${orderedCombos
         .map((c) => `<th>${c}</th>`)
         .join('')}</tr>`;
 
@@ -575,7 +659,7 @@ export function buildBenchmarkSection(
             .map((combo: string) => {
               const entry = entryLookup.get(`${benchmarkName}|${combo}`);
               if (!entry) {
-                return `<td align="center">–</td>`;
+                return `<td align="left">–</td>`;
               }
               const baselineMetrics = baseline
                 ? resolveBaseline(baseline, entry.presetName, benchmarkName)
@@ -583,13 +667,33 @@ export function buildBenchmarkSection(
               const health = computeEntryHealth(entry, baselineMetrics);
               const icon = HEALTH_ICON[health];
               const logHref = entry.artifactUrl ?? runUrl;
-              const cell = logHref
-                ? `${icon} <a href="${logHref}">[Show logs]</a>`
-                : icon;
-              return `<td align="center">${cell}</td>`;
+
+              const timerDetails = formatTimerDetails(
+                entry,
+                baselineMetrics,
+                logHref,
+              );
+
+              const logsLink = logHref
+                ? `<a href="${logHref}">[Show logs]</a>`
+                : '';
+
+              let cell: string;
+              switch (true) {
+                case Boolean(timerDetails):
+                  cell = timerDetails;
+                  break;
+                case Boolean(logHref):
+                  cell = `${icon} ${logsLink}`;
+                  break;
+                default:
+                  cell = icon;
+              }
+              return `<td align="left">${cell}</td>`;
             })
             .join('');
-          return `<tr><td>${String(benchmarkName)}</td>${cells}</tr>`;
+          const displayName = extractDisplayName(benchmarkName);
+          return `<tr><td>${displayName}</td>${cells}</tr>`;
         })
         .join('');
 
@@ -610,7 +714,6 @@ export function buildBenchmarkSection(
 
 type MatrixCellData = {
   health: EntryHealth;
-  /** Worst offending metric and percentile, e.g. "uiStartup(p95)". Empty for Pass. */
   label: string;
 };
 
@@ -627,7 +730,6 @@ function buildHealthMatrixHtml(
   allEntries: BenchmarkEntry[],
   baseline: HistoricalBaselineReference | undefined,
 ): string {
-  // Build per-cell data in a single pass (health + worst label + artifact URL).
   const cellMap = new Map<string, MatrixCellData>();
   for (const entry of allEntries) {
     const baselineMetrics = baseline
@@ -667,7 +769,6 @@ function buildHealthMatrixHtml(
   );
   const orderedCombos = ALL_BENCHMARK_COMBOS.filter((c) => usedCombos.has(c));
 
-  // Group benchmarks by display name (strips platform prefix for startup benchmarks)
   const displayNameMap = new Map<string, string[]>();
   for (const benchmark of allEntries.map((e) => e.benchmarkName)) {
     const displayName = extractDisplayName(benchmark);
@@ -712,10 +813,7 @@ function buildHealthMatrixHtml(
       }
       const cells = orderedCombos
         .map((combo) => {
-          // Find the benchmark variant that matches this combo
-          // For startup benchmarks, the variant includes platform-buildType prefix
           const matchingBenchmark = variants.find((v) => {
-            // Check if this is a startup benchmark with platform prefix
             const isStartup =
               v.startsWith('chrome-') || v.startsWith('firefox-');
             if (isStartup) {
@@ -847,8 +945,8 @@ function buildFailingItemsHtml(
   }
 
   return (
-    `<details><summary>View regression details - ${failureLabel}</summary>\n` +
-    `<ul>${listItems}</ul></details>\n`
+    `<p><strong>Regressions (${failureLabel})</strong></p>\n` +
+    `<ul>${listItems}</ul>\n`
   );
 }
 
@@ -877,7 +975,7 @@ export async function buildPerformanceBenchmarksSection(
     startupResult,
     userJourneyResult,
     dappPageLoadResult,
-    baseline,
+    baselineResult,
   ] = await Promise.all([
     fetchBenchmarkEntries(
       hostUrl,
@@ -906,7 +1004,9 @@ export async function buildPerformanceBenchmarksSection(
     fetchHistoricalPerformanceDataFromMain(),
   ]);
 
-  const resolvedBaseline = baseline ?? undefined;
+  const resolvedBaseline = baselineResult?.baseline ?? undefined;
+  const baselineCommit = baselineResult?.latestCommit;
+  const baselineTimestamp = baselineResult?.latestTimestamp;
 
   const allEntries = [
     ...startupResult.entries,
@@ -953,10 +1053,12 @@ export async function buildPerformanceBenchmarksSection(
   const healthBadge = `(${HEALTH_ICON[EntryHealth.Pass]} pass · ${HEALTH_ICON[EntryHealth.Warn]} warn · ${HEALTH_ICON[EntryHealth.Fail]} fail)`;
   const summaryText = `${sectionTitle} ${healthBadge}`;
 
-  // Health matrix: preset × combo grid, only rows with at least one failure.
   const matrixHtml = buildHealthMatrixHtml(allEntries, resolvedBaseline);
 
-  const { failures } = countHealthEntries(allEntries, resolvedBaseline);
+  const { passes, failures, warnings } = countHealthEntries(
+    allEntries,
+    resolvedBaseline,
+  );
   const regressionDetailsHtml = buildFailingItemsHtml(
     allEntries,
     resolvedBaseline,
@@ -964,31 +1066,34 @@ export async function buildPerformanceBenchmarksSection(
     runUrl,
   );
 
-  const commitHash = process.env.GITHUB_SHA?.slice(0, 7) ?? 'unknown';
-  const commitDate = new Date().toLocaleDateString('en-US', {
-    month: 'numeric',
-    day: 'numeric',
-    year: 'numeric',
-  });
-  const commitUrl =
-    process.env.GITHUB_SERVER_URL &&
-    process.env.GITHUB_REPOSITORY &&
-    process.env.GITHUB_SHA
-      ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/commit/${process.env.GITHUB_SHA}`
-      : undefined;
-  const commitLink = commitUrl ? `[${commitHash}](${commitUrl})` : commitHash;
+  const commitHash = baselineCommit?.slice(0, 7) ?? 'unknown';
+  const commitDate = baselineTimestamp
+    ? new Date(baselineTimestamp * 1000).toLocaleDateString('en-US', {
+        month: 'numeric',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : 'unknown';
+  const commitUrl = baselineCommit
+    ? `https://github.com/MetaMask/metamask-extension/commit/${baselineCommit}`
+    : undefined;
+  const commitLink = commitUrl
+    ? `<a href="${commitUrl}">${commitHash}</a>`
+    : commitHash;
   const pipelineLink = runUrl
-    ? `[${benchmarkRunId}](${runUrl})`
+    ? `<a href="${runUrl}">${benchmarkRunId}</a>`
     : (benchmarkRunId ?? '');
   const baselineLogsUrl =
     'https://raw.githubusercontent.com/MetaMask/extension_benchmark_stats/main/stats/main/performance_data.json';
-  const baselineLogsLink = `[Baseline logs](${baselineLogsUrl})`;
-  const commitInfo = `**Current Commit**: ${commitLink} | **Date**: ${commitDate} | **Pipeline**: ${pipelineLink} | ${baselineLogsLink}\n\n`;
+  const baselineLogsLink = `<a href="${baselineLogsUrl}">Baseline logs</a>`;
+  const commitInfo = `<p><strong>Baseline (latest main)</strong>: ${commitLink} | <strong>Date</strong>: ${commitDate} | <strong>Pipeline</strong>: ${pipelineLink} | ${baselineLogsLink}</p>\n\n`;
+
+  const totalSummary = `<p><strong>Total</strong>: ${HEALTH_ICON[EntryHealth.Pass]} ${passes} pass · ${HEALTH_ICON[EntryHealth.Warn]} ${warnings} warn · ${HEALTH_ICON[EntryHealth.Fail]} ${failures} fail</p>\n\n`;
 
   const subsectionsHtml =
     interactionHtml + startupHtml + userJourneyHtml + dappPageLoadHtml;
   const content =
-    commitInfo + matrixHtml + regressionDetailsHtml + subsectionsHtml;
+    commitInfo + matrixHtml + totalSummary + regressionDetailsHtml + subsectionsHtml;
 
   return `<details><summary>${summaryText}</summary>\n<blockquote>\n${content}</blockquote>\n</details>\n\n`;
 }
