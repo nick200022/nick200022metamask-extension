@@ -4600,6 +4600,8 @@ describe('MetaMaskController', () => {
           type: 'mnemonic',
           timestamp: Date.now(),
           version: 1,
+          itemId: 'primary-srp-id',
+          dataType: 1, // PrimarySrp
         };
         const mockRemainingSecretData = [
           {
@@ -4607,6 +4609,8 @@ describe('MetaMaskController', () => {
             type: 'mnemonic',
             timestamp: Date.now(),
             version: 1,
+            itemId: 'imported-srp-id',
+            dataType: 2, // ImportedSrp
           },
         ];
 
@@ -4644,6 +4648,8 @@ describe('MetaMaskController', () => {
           type: 'mnemonic',
           timestamp: Date.now(),
           version: 1,
+          itemId: 'primary-srp-id',
+          dataType: 1, // PrimarySrp
         };
 
         metamaskController.seedlessOnboardingController.fetchAllSecretData.mockResolvedValue(
@@ -4674,6 +4680,8 @@ describe('MetaMaskController', () => {
           type: 'mnemonic',
           timestamp: Date.now(),
           version: 1,
+          itemId: 'primary-srp-id',
+          dataType: 1, // PrimarySrp
         };
         const mockRemainingSecretData = [
           {
@@ -4681,18 +4689,24 @@ describe('MetaMaskController', () => {
             type: 'mnemonic',
             timestamp: Date.now(),
             version: 1,
+            itemId: 'imported-srp-id-1',
+            dataType: 2, // ImportedSrp
           },
           {
             data: new Uint8Array([15, 16, 17, 18]),
             type: 'privateKey',
             timestamp: Date.now(),
             version: 1,
+            itemId: 'imported-pk-id',
+            dataType: 3, // ImportedPrivateKey
           },
           {
             data: new Uint8Array([19, 20, 21, 22]),
             type: 'mnemonic',
             timestamp: Date.now(),
             version: 1,
+            itemId: 'imported-srp-id-2',
+            dataType: 2, // ImportedSrp
           },
         ];
 
@@ -4732,6 +4746,8 @@ describe('MetaMaskController', () => {
           type: 'mnemonic',
           timestamp: Date.now(),
           version: 1,
+          itemId: 'primary-srp-id',
+          dataType: 1, // PrimarySrp
         };
 
         metamaskController.seedlessOnboardingController.fetchAllSecretData.mockResolvedValue(
@@ -4758,6 +4774,8 @@ describe('MetaMaskController', () => {
           type: 'mnemonic',
           timestamp: Date.now(),
           version: 1,
+          itemId: 'primary-srp-id',
+          dataType: 1, // PrimarySrp
         };
         const mockRemainingSecretData = [
           {
@@ -4765,6 +4783,8 @@ describe('MetaMaskController', () => {
             type: 'mnemonic',
             timestamp: Date.now(),
             version: 1,
+            itemId: 'imported-srp-id',
+            dataType: 2, // ImportedSrp
           },
         ];
 
@@ -4784,6 +4804,244 @@ describe('MetaMaskController', () => {
         await expect(
           metamaskController.restoreSocialBackupAndGetSeedPhrase(mockPassword),
         ).rejects.toThrow('Failed to restore seed phrases');
+      });
+    });
+
+    describe('#addNewSeedPhraseBackup', () => {
+      it('should call addNewSecretData with ImportedSrp dataType', async () => {
+        await metamaskController.createNewVaultAndKeychain('test-password');
+
+        // Mock completedOnboarding to allow migration to run
+        jest
+          .spyOn(metamaskController.onboardingController, 'state', 'get')
+          .mockReturnValue({ completedOnboarding: true });
+
+        // Mock runMigrations (migration runs before adding new secret data)
+        // Returns false to indicate no migration was performed
+        jest
+          .spyOn(
+            metamaskController.seedlessOnboardingController,
+            'runMigrations',
+          )
+          .mockResolvedValue(false);
+
+        const addNewSecretDataSpy = jest
+          .spyOn(
+            metamaskController.seedlessOnboardingController,
+            'addNewSecretData',
+          )
+          .mockResolvedValue();
+
+        const mockMnemonic =
+          'debris dizzy just program just float decrease vacant alarm reduce speak stadium';
+        const mockKeyringId = 'test-keyring-id';
+
+        await metamaskController.addNewSeedPhraseBackup(
+          mockMnemonic,
+          mockKeyringId,
+          true,
+        );
+
+        expect(addNewSecretDataSpy).toHaveBeenCalledWith(
+          expect.any(Uint8Array),
+          2, // EncAccountDataType.ImportedSrp
+          {
+            keyringId: mockKeyringId,
+          },
+        );
+      });
+    });
+
+    describe('#addNewPrivateKeyBackup', () => {
+      it('should call addNewSecretData with ImportedPrivateKey dataType', async () => {
+        await metamaskController.createNewVaultAndKeychain('test-password');
+
+        // Mock completedOnboarding to allow migration to run
+        jest
+          .spyOn(metamaskController.onboardingController, 'state', 'get')
+          .mockReturnValue({ completedOnboarding: true });
+
+        // Mock runMigrations (migration runs before adding new secret data)
+        // Returns false to indicate no migration was performed
+        jest
+          .spyOn(
+            metamaskController.seedlessOnboardingController,
+            'runMigrations',
+          )
+          .mockResolvedValue(false);
+
+        const addNewSecretDataSpy = jest
+          .spyOn(
+            metamaskController.seedlessOnboardingController,
+            'addNewSecretData',
+          )
+          .mockResolvedValue();
+
+        const mockPrivateKey =
+          '0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef';
+        const mockKeyringId = 'test-keyring-id';
+
+        await metamaskController.addNewPrivateKeyBackup(
+          mockPrivateKey,
+          mockKeyringId,
+          true,
+        );
+
+        expect(addNewSecretDataSpy).toHaveBeenCalledWith(
+          expect.any(Uint8Array),
+          3, // EncAccountDataType.ImportedPrivateKey
+          {
+            keyringId: mockKeyringId,
+          },
+        );
+      });
+    });
+
+    describe('#_runSeedlessOnboardingMigrations', () => {
+      let runMigrationsSpy;
+      let trackEventSpy;
+
+      beforeEach(() => {
+        jest.spyOn(console, 'error').mockImplementation(jest.fn());
+        globalThis.sentry = {
+          ...globalThis.sentry,
+          captureException: jest.fn(),
+        };
+
+        jest
+          .spyOn(metamaskController.onboardingController, 'state', 'get')
+          .mockReturnValue({ completedOnboarding: true });
+
+        runMigrationsSpy = jest
+          .spyOn(
+            metamaskController.seedlessOnboardingController,
+            'runMigrations',
+          )
+          .mockResolvedValue(false);
+
+        trackEventSpy = jest.spyOn(
+          metamaskController.metaMetricsController,
+          'trackEvent',
+        );
+      });
+
+      it('returns early and skips migration when onboarding is not completed', async () => {
+        jest
+          .spyOn(metamaskController.onboardingController, 'state', 'get')
+          .mockReturnValue({ completedOnboarding: false });
+
+        await metamaskController._runSeedlessOnboardingMigrations();
+
+        expect(runMigrationsSpy).not.toHaveBeenCalled();
+        expect(trackEventSpy).not.toHaveBeenCalled();
+      });
+
+      it('only tracks a completion event when a migration was actually performed', async () => {
+        jest
+          .spyOn(
+            metamaskController.seedlessOnboardingController,
+            'state',
+            'get',
+          )
+          .mockReturnValue({ migrationVersion: 1 });
+
+        runMigrationsSpy.mockResolvedValue(false);
+        await metamaskController._runSeedlessOnboardingMigrations();
+        expect(trackEventSpy).not.toHaveBeenCalled();
+
+        runMigrationsSpy.mockResolvedValue(true);
+        await metamaskController._runSeedlessOnboardingMigrations();
+        expect(trackEventSpy).toHaveBeenCalledWith({
+          event: 'Seedless Onboarding Migration Completed',
+          category: 'Background',
+          properties: { migration_version: 1 },
+        });
+      });
+
+      it('tracks a failure event, reports to Sentry, and re-throws when migration fails', async () => {
+        const migrationError = new Error('migration failed');
+        runMigrationsSpy.mockRejectedValue(migrationError);
+        jest
+          .spyOn(
+            metamaskController.seedlessOnboardingController,
+            'state',
+            'get',
+          )
+          .mockReturnValue({ migrationVersion: 0 });
+
+        await expect(
+          metamaskController._runSeedlessOnboardingMigrations(),
+        ).rejects.toThrow('migration failed');
+
+        expect(trackEventSpy).toHaveBeenCalledWith({
+          event: 'Seedless Onboarding Migration Failed',
+          category: 'Background',
+          properties: { migration_version: 0, error: 'migration failed' },
+        });
+        expect(globalThis.sentry.captureException).toHaveBeenCalledWith(
+          migrationError,
+        );
+      });
+
+      it('skips Sentry reporting but still tracks the failure event when reportToSentry is false', async () => {
+        runMigrationsSpy.mockRejectedValue(new Error('migration failed'));
+
+        await expect(
+          metamaskController._runSeedlessOnboardingMigrations({
+            reportToSentry: false,
+          }),
+        ).rejects.toThrow('migration failed');
+
+        expect(globalThis.sentry.captureException).not.toHaveBeenCalled();
+        expect(trackEventSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            event: 'Seedless Onboarding Migration Failed',
+          }),
+        );
+      });
+
+      it('wraps non-Error thrown values in a new Error before re-throwing', async () => {
+        runMigrationsSpy.mockRejectedValue('string error');
+
+        await expect(
+          metamaskController._runSeedlessOnboardingMigrations(),
+        ).rejects.toThrow('Unknown error');
+
+        expect(trackEventSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            event: 'Seedless Onboarding Migration Failed',
+            properties: expect.objectContaining({ error: 'Unknown error' }),
+          }),
+        );
+      });
+
+      it('logs warnings and still re-throws when MetaMetrics tracking or Sentry reporting fail', async () => {
+        runMigrationsSpy.mockRejectedValue(new Error('migration failed'));
+        trackEventSpy.mockImplementation(() => {
+          throw new Error('trackEvent failed');
+        });
+        globalThis.sentry = {
+          ...globalThis.sentry,
+          captureException: jest.fn().mockImplementation(() => {
+            throw new Error('sentry capture failed');
+          }),
+        };
+        const logWarnSpy = jest
+          .spyOn(log, 'warn')
+          .mockImplementation(jest.fn());
+
+        await expect(
+          metamaskController._runSeedlessOnboardingMigrations(),
+        ).rejects.toThrow('migration failed');
+
+        expect(logWarnSpy).toHaveBeenCalledWith(
+          'Failed to track seedless onboarding migration failure',
+          expect.any(Error),
+        );
+        expect(logWarnSpy).toHaveBeenCalledWith(
+          'Failed to capture seedless onboarding migration failure',
+          expect.any(Error),
+        );
       });
     });
 
