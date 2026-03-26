@@ -24,7 +24,9 @@ import {
   hasTransactionPendingApprovals,
   getApprovedAndSignedTransactions,
   smartTransactionsListSelector,
+  selectNonEvmTransactions,
   getTransactions,
+  selectEvmTransactions,
   getUnapprovedTransactions,
   getTransactionsByChainId,
   incomingTxListSelectorAllChains,
@@ -1850,6 +1852,136 @@ describe('Transaction Selectors', () => {
 
     it('returns an empty array if there are no transactions', () => {
       const results = getTransactions({});
+      expect(results).toStrictEqual([]);
+    });
+  });
+
+  describe('getToastTransactions', () => {
+    it('returns all transactions except excluded types', () => {
+      const state = {
+        metamask: {
+          transactions: [
+            {
+              id: '0',
+              time: 1,
+              type: TransactionType.simpleSend,
+            },
+            {
+              id: '1',
+              time: 2,
+              type: TransactionType.deployContract,
+            },
+            {
+              id: '2',
+              time: 3,
+              type: TransactionType.swap,
+            },
+            {
+              id: '3',
+              time: 4,
+            },
+            {
+              id: '4',
+              time: 5,
+              type: TransactionType.swapApproval,
+            },
+            {
+              id: '5',
+              time: 6,
+              type: TransactionType.bridgeApproval,
+            },
+            {
+              id: '6',
+              time: 7,
+              type: TransactionType.shieldSubscriptionApprove,
+            },
+          ],
+        },
+      };
+
+      const results = selectEvmTransactions(state);
+
+      expect(results).toStrictEqual([
+        {
+          id: '0',
+          time: 1,
+          type: TransactionType.simpleSend,
+        },
+        {
+          id: '1',
+          time: 2,
+          type: TransactionType.deployContract,
+        },
+        {
+          id: '2',
+          time: 3,
+          type: TransactionType.swap,
+        },
+      ]);
+    });
+
+    it('returns an empty array if there are no transactions', () => {
+      const results = selectEvmTransactions({});
+      expect(results).toStrictEqual([]);
+    });
+  });
+
+  describe('getNonEvmToastTransactions', () => {
+    it('returns all non-EVM transactions except excluded types', () => {
+      const tx1 = {
+        id: 'tx-1',
+        type: 'send',
+        status: 'submitted',
+        chain: 'solana:mainnet',
+      };
+      const tx2 = {
+        id: 'tx-2',
+        type: 'swap',
+        status: 'confirmed',
+        chain: 'solana:mainnet',
+      };
+      const tx3 = {
+        id: 'tx-3',
+        type: 'send',
+        status: 'failed',
+        chain: 'solana:devnet',
+      };
+      const filteredOutType = {
+        id: 'tx-4',
+        type: 'approve',
+        status: 'submitted',
+        chain: 'solana:mainnet',
+      };
+      const includedBtcTx = {
+        id: 'tx-5',
+        type: 'send',
+        status: 'submitted',
+        chain: 'bip122:000000000019d6689c085ae165831e93',
+      };
+
+      const state = {
+        metamask: {
+          nonEvmTransactions: {
+            'account-1': {
+              'solana:mainnet': {
+                transactions: [tx1, tx2, filteredOutType],
+              },
+            },
+            'account-2': {
+              'solana:mainnet': { transactions: [tx3] },
+              'bip122:1': { transactions: [includedBtcTx] },
+            },
+          },
+        },
+      };
+
+      const results = selectNonEvmTransactions(state);
+
+      expect(results).toStrictEqual([tx1, tx2, tx3, includedBtcTx]);
+    });
+
+    it('returns an empty array if non-EVM transactions do not exist', () => {
+      const results = selectNonEvmTransactions({});
       expect(results).toStrictEqual([]);
     });
   });

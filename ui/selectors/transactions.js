@@ -9,6 +9,8 @@ import {
   PRIORITY_STATUS_HASH,
   PENDING_STATUS_HASH,
   EXCLUDED_TRANSACTION_TYPES,
+  EXCLUDED_TOAST_TRANSACTION_TYPES,
+  EXCLUDED_NON_EVM_TOAST_TYPES,
 } from '../helpers/constants/transactions';
 import txHelper from '../helpers/utils/tx-helper';
 import { SmartTransactionStatus } from '../../shared/constants/transaction';
@@ -39,6 +41,53 @@ export const getTransactions = createSelector(
       return EMPTY_ARRAY;
     }
     return [...transactions].sort((a, b) => a.time - b.time); // Ascending
+  },
+);
+
+/**
+ * Returns EVM transactions for toast notifications
+ *
+ * @param {object} state - Root state
+ * @returns {object[]} Filtered array of transaction objects
+ */
+export const selectEvmTransactions = createSelector(
+  getTransactions,
+  (transactions) => {
+    if (!transactions.length) {
+      return EMPTY_ARRAY;
+    }
+
+    return transactions.filter(
+      (transaction) =>
+        Boolean(transaction.type) &&
+        !EXCLUDED_TOAST_TRANSACTION_TYPES.has(transaction.type),
+    );
+  },
+);
+
+/**
+ * Returns non-EVM transactions for toast notifications
+ *
+ * @param {object} state - Root state
+ * @returns {object[]} Filtered array of non-EVM transaction objects
+ */
+export const selectNonEvmTransactions = createSelector(
+  (state) => state.metamask?.nonEvmTransactions,
+  (nonEvmTransactionsMap) => {
+    if (!nonEvmTransactionsMap) {
+      return EMPTY_ARRAY;
+    }
+
+    return Object.values(nonEvmTransactionsMap)
+      .flatMap((byChainMap) =>
+        Object.values(byChainMap ?? {}).flatMap(
+          (entry) => entry?.transactions ?? EMPTY_ARRAY,
+        ),
+      )
+      .filter((transaction) => {
+        const type = transaction?.type;
+        return Boolean(type) && !EXCLUDED_NON_EVM_TOAST_TYPES.has(type);
+      });
   },
 );
 
