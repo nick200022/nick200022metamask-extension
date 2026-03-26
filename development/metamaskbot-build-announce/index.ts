@@ -1,7 +1,6 @@
 import { version as VERSION } from '../../package.json';
 import { getArtifactLinks, buildArtifactsBody } from './artifacts';
 import { buildBundleSizeDiffSection } from './bundle-size';
-import { getDappBenchmarkComment } from './dapp-benchmarks';
 import { buildPerformanceBenchmarksSection } from './performance-benchmarks';
 import { buildSectionWithFallback, postCommentWithMetamaskBot } from './utils';
 
@@ -62,11 +61,6 @@ async function start(): Promise<void> {
   );
 
   commentBody += await buildSectionWithFallback(
-    () => getDappBenchmarkComment(),
-    'Dapp page load benchmarks',
-  );
-
-  commentBody += await buildSectionWithFallback(
     () => buildBundleSizeDiffSection(artifacts, MERGE_BASE_COMMIT_HASH),
     'Bundle size diffs',
   );
@@ -85,6 +79,5 @@ async function start(): Promise<void> {
     repository: REPOSITORY,
     prNumber: PR_NUMBER,
     commentToken: PR_COMMENT_TOKEN,
-    optionalLog: `Announcement:\n${commentBody}`,
   });
 }

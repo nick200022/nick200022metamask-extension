@@ -33,7 +33,7 @@ yarn test:e2e:benchmark --preset userJourneyOnboardingNew --out results.json
 | `userJourneyAssets`            | Asset detail page loads         | `asset-details.ts`, `solana-asset-details.ts`                    |
 | `userJourneyAccountManagement` | Login from home (import SRP)    | `import-srp-home.ts`                                             |
 | `userJourneyTransactions`      | Send and swap transaction flows | `send-transactions.ts`, `swap.ts`                                |
-| `pageLoadBenchmark`            | Playwright dapp page load       | `dapp-page-load-benchmark.spec.ts`                               |
+| `pageLoadBenchmark`            | Dapp page load (Playwright)     | `page-load/dapp-page-load-benchmark.ts`                          |
 | `all`                          | All benchmarks                  | Everything above                                                 |
 
 ### User journey benchmarks: browserify vs webpack
@@ -47,6 +47,17 @@ yarn test:e2e:benchmark --preset userJourneyOnboardingNew --out results.json
 | ------------------------------ | --------------------------------------------------------------------------------- |
 | `userJourneyAccountManagement` | Requires `TEST_SRP_2` secret (12-word seed phrase). Set as a CI secret in GitHub. |
 
+### Benchmark Categories and Types
+
+Each benchmark belongs to a category and has a `BENCHMARK_TYPE`:
+
+| Category           | Directory       | BENCHMARK_TYPE   | Description                                               |
+| ------------------ | --------------- | ---------------- | --------------------------------------------------------- |
+| **Startup**        | `startup/`      | `BENCHMARK`      | Extension cold-start and initialization times             |
+| **Interaction**    | `interaction/`  | `USER_ACTION`    | Single discrete user interaction timings                  |
+| **User Journey**   | `user-journey/` | `PERFORMANCE`    | Multi-step E2E user flows with multiple timers            |
+| **Dapp Page Load** | `page-load/`    | `DAPP_PAGE_LOAD` | Playwright-based dapp page load metrics (Core Web Vitals) |
+
 ### 1. Create a new file in the appropriate subdirectory
 
 Choose the category that best fits your benchmark:
@@ -54,6 +65,7 @@ Choose the category that best fits your benchmark:
 - `startup/` - For measuring extension cold-start and page load times
 - `interaction/` - For measuring single discrete user interaction timings
 - `user-journey/` - For E2E multi-step user flows with multiple timers
+- `page-load/` - For Playwright-based dapp page load benchmarks (Core Web Vitals)
 
 ### 2. Export a `run` function
 
@@ -84,9 +96,7 @@ Every benchmark **must** have a threshold entry in `THRESHOLD_REGISTRY` inside `
 To add thresholds for a new benchmark:
 
 1. Define a threshold config constant in `test/e2e/benchmarks/utils/constants.ts`
-2. Add it to the appropriate collection:
-   - **Interaction/User Journey:** Add to `BENCHMARK_THRESHOLDS`
-   - **Startup:** Add to `STARTUP_BENCHMARK_CONFIGS` (auto-generates 8 platform-combo entries)
+2. Add it to `BENCHMARK_THRESHOLDS` with a camelCase key matching the filename
 
 ```typescript
 const MY_BENCHMARK: ThresholdConfig = {
@@ -97,18 +107,15 @@ const MY_BENCHMARK: ThresholdConfig = {
   },
 };
 
-// For interaction/user journey:
+// Add to BENCHMARK_THRESHOLDS:
 const BENCHMARK_THRESHOLDS = {
-  myBenchmark: MY_BENCHMARK, // camelCase key matching filename
-};
-
-// For startup:
-const STARTUP_BENCHMARK_CONFIGS = {
-  startupMyBenchmark: MY_BENCHMARK, // Will generate 8 platform-combo entries
+  myBenchmark: MY_BENCHMARK, // camelCase key matching filename (my-benchmark.ts → myBenchmark)
 };
 ```
 
 The key must be **camelCase matching the filename**: `my-benchmark.ts` → `myBenchmark`.
+
+For startup benchmarks, use the `startup` prefix: `standard-home.ts` → `startupStandardHome`.
 
 ### 3. Add to a preset (optional)
 

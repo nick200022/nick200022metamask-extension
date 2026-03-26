@@ -103,6 +103,8 @@ export type BenchmarkSummary = {
   samples: number;
   /** Mean (average) values for each performance metric */
   mean: Partial<BenchmarkMetrics>;
+  /** 75th percentile values for each performance metric */
+  p75: Partial<BenchmarkMetrics>;
   /** 95th percentile values for each performance metric */
   p95: Partial<BenchmarkMetrics>;
   /** 99th percentile values for each performance metric */
@@ -422,6 +424,7 @@ export class PageLoadBenchmark {
         page,
         samples: metrics.length,
         mean: {},
+        p75: {},
         p95: {},
         p99: {},
         min: {},
@@ -435,6 +438,7 @@ export class PageLoadBenchmark {
           .filter((v) => typeof v === 'number') as number[];
         if (values.length > 0) {
           summary.mean[key] = mean(values);
+          summary.p75[key] = this.calculatePercentile(values, 75);
           summary.p95[key] = this.calculatePercentile(values, 95);
           summary.p99[key] = this.calculatePercentile(values, 99);
           summary.min[key] = Math.min(...values);
@@ -536,5 +540,82 @@ export class PageLoadBenchmark {
     } catch (error) {
       console.warn('Failed to clean up temporary user data directory:', error);
     }
+  }
+
+  /**
+   * Converts dapp benchmark summary to performance benchmark format.
+   *
+   * @param summary - Benchmark summary from calculateStatistics()
+   * @returns Record of benchmark results in performance benchmark format
+   */
+  static convertToPerformanceBenchmarkFormat(
+    summary: BenchmarkSummary[],
+  ): Record<
+    string,
+    {
+      testTitle: string;
+      persona: string;
+      benchmarkType: string;
+      mean: Record<string, number>;
+      stdDev: Record<string, number>;
+      p75: Record<string, number>;
+      p95: Record<string, number>;
+      min: Record<string, number>;
+      max: Record<string, number>;
+    }
+  > {
+    const results: Record<
+      string,
+      {
+        testTitle: string;
+        persona: string;
+        benchmarkType: string;
+        mean: Record<string, number>;
+        stdDev: Record<string, number>;
+        p75: Record<string, number>;
+        p95: Record<string, number>;
+        min: Record<string, number>;
+        max: Record<string, number>;
+      }
+    > = {};
+
+    for (const pageSummary of summary) {
+      // Use page URL as benchmark name (simplified for now)
+      const benchmarkName = 'dappPageLoad';
+
+      results[benchmarkName] = {
+        testTitle: benchmarkName,
+        persona: 'standard',
+        benchmarkType: 'performance',
+        mean: this.extractMetrics(pageSummary.mean),
+        stdDev: this.extractMetrics(pageSummary.standardDeviation),
+        p75: this.extractMetrics(pageSummary.p75),
+        p95: this.extractMetrics(pageSummary.p95),
+        min: this.extractMetrics(pageSummary.min),
+        max: this.extractMetrics(pageSummary.max),
+      };
+    }
+
+    return results;
+  }
+
+  /**
+   * Extracts numeric metrics from partial BenchmarkMetrics.
+   * Filters out memory usage and non-numeric values.
+   * @param metrics
+   */
+  private static extractMetrics(
+    metrics: Partial<BenchmarkMetrics>,
+  ): Record<string, number> {
+    const result: Record<string, number> = {};
+
+    for (const [key, value] of Object.entries(metrics)) {
+      // Skip memory usage (complex object) and non-numeric values
+      if (key !== 'memoryUsage' && typeof value === 'number') {
+        result[key] = value;
+      }
+    }
+
+    return result;
   }
 }

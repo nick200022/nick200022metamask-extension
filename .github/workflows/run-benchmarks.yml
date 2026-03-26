@@ -268,11 +268,23 @@ jobs:
       - name: Run dapp page load benchmarks
         run: yarn test:e2e:benchmark --preset=pageLoadBenchmark
 
-      - name: Upload benchmark results (github artifacts)
+      - name: Upload dapp page load benchmark to S3
+        if: ${{ vars.AWS_REGION && vars.AWS_IAM_ROLE && vars.AWS_S3_BUCKET }}
+        uses: MetaMask/github-tools/.github/actions/upload-s3@v1
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_IAM_ROLE }}
+          s3-bucket: ${{ vars.AWS_S3_BUCKET }}/${{ github.event.repository.name }}/${{ github.run_id }}/benchmarks/benchmark-chrome-browserify-pageLoadBenchmark.json
+          path: test-artifacts/benchmarks/benchmark-chrome-browserify-pageLoadBenchmark.json
+
+      - name: Upload benchmark result as artifact (legacy format for historical data)
+        if: ${{ always() }}
         uses: actions/upload-artifact@v6
         with:
           name: dapp-page-load-benchmark-results
           path: test-artifacts/benchmarks/dapp-page-load-benchmark-results.json
+          retention-days: 7
+          if-no-files-found: ignore
 
   # Pushes benchmark results (performance + dapp page-load) to extension_benchmark_stats
   # for historical comparison in PR comments. Runs on main/release branch pushes only.

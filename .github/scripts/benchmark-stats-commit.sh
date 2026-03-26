@@ -56,13 +56,14 @@ assemble_performance_data() {
         exit 1
     fi
 
-    # Page load presets run on ALL browser/buildType combinations (chrome/firefox × browserify/webpack).
+    # Startup benchmarks run on ALL browser/buildType combinations (chrome/firefox × browserify/webpack).
     # They are stored under the "pageLoad" group, keyed as "{browser}-{buildType}-{preset}"
-    # so each combination has its own historical entry (e.g. "chrome-browserify-standardHome").
+    # so each combination has its own historical entry (e.g. "chrome-browserify-startupStandardHome").
     #
-    # User action and performance presets only run on chrome-browserify (the canonical production
-    # target) and are stored under their own preset key (e.g. "userActions", "performanceAssets").
-    local PAGE_LOAD_PRESETS=("startupStandardHome" "startupPowerUserHome")
+    # Interaction, user journey, and dapp page load presets only run on chrome-browserify (the canonical
+    # production target) and are stored under their own preset key (e.g. "interactionUserActions",
+    # "userJourneyAssets", "pageLoadBenchmark").
+    local STARTUP_PRESETS=("startupStandardHome" "startupPowerUserHome")
 
     local presets_json="{}"
     local page_load_json="{}"
@@ -87,29 +88,29 @@ assemble_performance_data() {
         build_type=$(echo "${base_name}" | cut -d'-' -f2)
         preset_name=$(echo "${base_name}" | cut -d'-' -f3-)
 
-        local is_page_load=false
-        for pl_preset in "${PAGE_LOAD_PRESETS[@]}"; do
-            if [[ "${preset_name}" == "${pl_preset}" ]]; then
-                is_page_load=true
+        local is_startup=false
+        for startup_preset in "${STARTUP_PRESETS[@]}"; do
+            if [[ "${preset_name}" == "${startup_preset}" ]]; then
+                is_startup=true
                 break
             fi
         done
 
-        if [[ "${is_page_load}" == true ]]; then
-            # Store all browser/buildType combinations for page load presets.
+        if [[ "${is_startup}" == true ]]; then
+            # Store all browser/buildType combinations for startup presets.
             # Unwrap the outer key: the benchmark runner wraps results as { "<camelCaseFileName>": {...} }.
             # The inner key is the camelCase filename (e.g. "standardHome"), NOT the preset name
             # (e.g. "startupStandardHome"), so we unwrap by checking for a single-key object.
-            local preset_data page_load_key
+            local preset_data startup_key
             preset_data=$(jq 'if (keys | length) == 1 then .[keys[0]] else . end' "${file}")
-            page_load_key="${browser}-${build_type}-${preset_name}"
-            echo "  Adding page load preset '${page_load_key}'" >&2
+            startup_key="${browser}-${build_type}-${preset_name}"
+            echo "  Adding startup preset '${startup_key}'" >&2
             page_load_json=$(echo "${page_load_json}" | jq \
-                --arg key "${page_load_key}" \
+                --arg key "${startup_key}" \
                 --argjson data "${preset_data}" \
                 '. + {($key): $data}')
         elif [[ "${browser}" == "chrome" && "${build_type}" == "browserify" ]]; then
-            # For user action and performance presets, only store chrome-browserify —
+            # For interaction, user journey, and dapp page load presets, only store chrome-browserify —
             # that is what the PR comment displays.
             local preset_data
             preset_data=$(jq . "${file}")
@@ -119,7 +120,7 @@ assemble_performance_data() {
                 --argjson data "${preset_data}" \
                 '. + {($key): $data}')
         else
-            echo "  Skipping ${browser}-${build_type}-${preset_name} (non-page-load, non-canonical)" >&2
+            echo "  Skipping ${browser}-${build_type}-${preset_name} (non-startup, non-canonical)" >&2
             continue
         fi
 
@@ -131,9 +132,9 @@ assemble_performance_data() {
         return
     fi
 
-    # Merge the pageLoad group into presets (only if any page load files were found)
+    # Merge the startup group into presets (only if any startup files were found)
     if [[ "${page_load_json}" != "{}" ]]; then
-        presets_json=$(echo "${presets_json}" | jq --argjson pl "${page_load_json}" '. + {"pageLoad": $pl}')
+        presets_json=$(echo "${presets_json}" | jq --argjson startup "${page_load_json}" '. + {"startup": $startup}')
     fi
 
     echo "Collected ${file_count} preset(s)" >&2
