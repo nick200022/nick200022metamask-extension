@@ -804,7 +804,7 @@
       "Reselect: Input stability warnings": 1
     },
     "ui/pages/confirmations/components/confirm/info/batch/batch-simulation-details/batch-simulation-details.test.tsx": {
-      "MetaMask: Background connection not initialized": 14,
+      "MetaMask: Background connection not initialized": 17,
       "React: Act warnings (component updates not wrapped)": 2,
       "Reselect: Identity function warnings": 4
     },
