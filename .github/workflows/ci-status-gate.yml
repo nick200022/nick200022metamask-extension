@@ -132,7 +132,9 @@ jobs:
               echo "skip-status=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            if [[ "$LABELS" == *"retry-ci"* ]]; then
+            # Exact match: LABELS is comma-separated ("a,b,c,"), so wrapping
+            # both sides in commas ensures "retry-ci-v2" doesn't false-match.
+            if [[ ",${LABELS}," == *",retry-ci,"* ]]; then
               echo "PR #$PR has retry-ci label — deferring commit status for triage retry"
               echo "skip-status=true" >> "$GITHUB_OUTPUT"
               exit 0
@@ -150,7 +152,7 @@ jobs:
       # in the wrong suite — one the merge queue doesn't monitor. Commit
       # statuses have no suites, so they always work reliably.
       - name: Post commit status
-        if: ${{ steps.retry-gate.outputs.skip-status != 'true' }}
+        if: ${{ !cancelled() && steps.retry-gate.outputs.skip-status != 'true' }}
         uses: actions/github-script@v8
         env:
           STATUS_STATE: ${{ steps.check.outputs.checkResult }}
@@ -175,6 +177,7 @@ jobs:
       #   1. resolved-at-attempt — when a retried run succeeds (attempt > 1)
       #   2. merge-queue-outcome — merged vs ejected for every final MQ run
       - name: Emit Sentry events
+        if: ${{ !cancelled() }}
         continue-on-error: true
         uses: actions/github-script@v8
         env:
