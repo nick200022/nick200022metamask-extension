@@ -75,7 +75,39 @@ export type BenchmarkMetrics = {
      */
     jsHeapSizeLimit: number;
   };
+  /**
+   * Total count of long tasks (>50ms) observed.
+   * Part of Long Task metrics for measuring main thread blocking.
+   */
+  longTaskCount?: number;
+  /**
+   * Sum of all long task durations in milliseconds.
+   */
+  longTaskTotalDuration?: number;
+  /**
+   * Maximum single long task duration in milliseconds.
+   */
+  longTaskMaxDuration?: number;
+  /**
+   * Total Blocking Time in milliseconds (sum of duration - 50ms for each task).
+   * TBT is a key Core Web Vital proxy metric.
+   */
+  tbt?: number;
+  /**
+   * TBT rating based on Lighthouse thresholds ('good' | 'needs-improvement' | 'poor').
+   * Non-numeric, excluded from statistical aggregation.
+   */
+  tbtRating?: 'good' | 'needs-improvement' | 'poor';
 };
+
+/**
+ * Numeric-only benchmark metrics for statistical aggregation.
+ * Excludes object-typed properties (memoryUsage) and non-numeric fields (tbtRating).
+ */
+export type NumericBenchmarkMetrics = Omit<
+  BenchmarkMetrics,
+  'memoryUsage' | 'tbtRating'
+>;
 
 /**
  * Individual benchmark measurement result for a single page load test.
@@ -102,17 +134,17 @@ export type BenchmarkSummary = {
   /** Number of test samples collected for this page */
   samples: number;
   /** Mean (average) values for each performance metric */
-  mean: Partial<BenchmarkMetrics>;
+  mean: Partial<NumericBenchmarkMetrics>;
   /** 95th percentile values for each performance metric */
-  p95: Partial<BenchmarkMetrics>;
+  p95: Partial<NumericBenchmarkMetrics>;
   /** 99th percentile values for each performance metric */
-  p99: Partial<BenchmarkMetrics>;
+  p99: Partial<NumericBenchmarkMetrics>;
   /** Minimum values for each performance metric */
-  min: Partial<BenchmarkMetrics>;
+  min: Partial<NumericBenchmarkMetrics>;
   /** Maximum values for each performance metric */
-  max: Partial<BenchmarkMetrics>;
+  max: Partial<NumericBenchmarkMetrics>;
   /** Standard deviation values for each performance metric */
-  standardDeviation: Partial<BenchmarkMetrics>;
+  standardDeviation: Partial<NumericBenchmarkMetrics>;
 };
 
 /**
@@ -301,6 +333,29 @@ export class PageLoadBenchmark {
       performance.now = () => originalNow() + (Date.now() - startTime);
     });
 
+    // Inject standalone Long Task observer for this page context.
+    // The extension's observer runs on chrome-extension:// pages and is
+    // not accessible from dapp pages, so we set up a dedicated one here.
+    await page.addInitScript(() => {
+      const LONG_TASK_THRESHOLD_MS = 50;
+      const metrics = { count: 0, totalDuration: 0, maxDuration: 0, tbt: 0 };
+      try {
+        const obs = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            metrics.count += 1;
+            metrics.totalDuration += entry.duration;
+            metrics.maxDuration = Math.max(metrics.maxDuration, entry.duration);
+            metrics.tbt += Math.max(0, entry.duration - LONG_TASK_THRESHOLD_MS);
+          }
+        });
+        obs.observe({ type: 'longtask', buffered: true });
+      } catch {
+        // longtask not supported in this browser
+      }
+      // @ts-expect-error Injected property for benchmark metric collection
+      window.longTaskMetricsData = metrics;
+    });
+
     await page.goto(url, { waitUntil: 'networkidle' });
 
     // Wait for page to be fully loaded
@@ -309,6 +364,21 @@ export class PageLoadBenchmark {
 
     // Collect performance metrics
     const metrics: BenchmarkMetrics = await page.evaluate(() => {
+      function rateTbt(
+        tbt?: number,
+      ): 'good' | 'needs-improvement' | 'poor' | undefined {
+        if (tbt === undefined) {
+          return undefined;
+        }
+        if (tbt < 200) {
+          return 'good';
+        }
+        if (tbt < 600) {
+          return 'needs-improvement';
+        }
+        return 'poor';
+      }
+
       const navigation = performance.getEntriesByType(
         'navigation',
       )[0] as PerformanceNavigationTiming;
@@ -316,6 +386,18 @@ export class PageLoadBenchmark {
       const lcp = performance.getEntriesByType(
         'largest-contentful-paint',
       )[0] as PerformanceEntry;
+
+      // Read Long Task / TBT metrics from the injected page-level observer
+      const longTaskMetricsRaw = (
+        window as typeof window & {
+          longTaskMetricsData?: {
+            count: number;
+            totalDuration: number;
+            maxDuration: number;
+            tbt: number;
+          };
+        }
+      ).longTaskMetricsData;
 
       return {
         pageLoadTime: navigation.loadEventEnd - navigation.startTime,
@@ -333,6 +415,13 @@ export class PageLoadBenchmark {
               jsHeapSizeLimit: performance.memory.jsHeapSizeLimit,
             }
           : undefined,
+        longTaskCount: longTaskMetricsRaw?.count,
+        longTaskTotalDuration: longTaskMetricsRaw?.totalDuration,
+        longTaskMaxDuration: longTaskMetricsRaw?.maxDuration,
+        tbt: longTaskMetricsRaw?.tbt,
+        // Thresholds (200/600ms) must match TBT_GOOD_THRESHOLD_MS and
+        // TBT_NEEDS_IMPROVEMENT_THRESHOLD_MS in performance-observers.ts
+        tbtRating: rateTbt(longTaskMetricsRaw?.tbt),
       };
     });
 
@@ -413,10 +502,9 @@ export class PageLoadBenchmark {
 
     for (const [page, pageResults] of Object.entries(resultsByPage)) {
       const metrics = pageResults.map((r) => r.metrics);
-      const metricKeys = Object.keys(metrics[0]) as (keyof Omit<
-        BenchmarkMetrics,
-        'memoryUsage'
-      >)[];
+      const metricKeys = Object.keys(metrics[0]).filter(
+        (k) => k !== 'memoryUsage' && k !== 'tbtRating',
+      ) as (keyof NumericBenchmarkMetrics)[];
 
       const summary: BenchmarkSummary = {
         page,
