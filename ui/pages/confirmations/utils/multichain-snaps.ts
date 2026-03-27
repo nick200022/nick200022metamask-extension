@@ -27,6 +27,7 @@ export async function sendMultichainTransactionForReview(
 export async function validateAmountMultichain(
   fromAccount: InternalAccount,
   params: {
+    toAddress?: string;
     value: string;
     accountId: string;
     assetId: CaipAssetType;

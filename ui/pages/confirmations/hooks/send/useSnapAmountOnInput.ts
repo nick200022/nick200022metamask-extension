@@ -6,13 +6,14 @@ import { useSendContext } from '../../context/send';
 import { validateAmountMultichain } from '../../utils/multichain-snaps';
 
 export const useSnapAmountOnInput = () => {
-  const { asset, fromAccount, value } = useSendContext();
+  const { asset, fromAccount, to } = useSendContext();
 
   const validateAmountWithSnap = useCallback(
     async (amount: string) => {
       const result = await validateAmountMultichain(
         fromAccount as InternalAccount,
         {
+          toAddress: to,
           value: amount,
           accountId: (fromAccount as InternalAccount).id,
           assetId: asset?.assetId as CaipAssetType,
@@ -20,7 +21,7 @@ export const useSnapAmountOnInput = () => {
       );
       return result;
     },
-    [fromAccount, value, asset],
+    [fromAccount, asset, to],
   );
 
   return { validateAmountWithSnap };
