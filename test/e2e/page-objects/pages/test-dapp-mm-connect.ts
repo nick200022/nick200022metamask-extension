@@ -29,6 +29,12 @@ export class TestDappMmConnect {
   /** "Connect (Multichain)" button — present while disconnected or connecting. */
   private readonly connectButton = { testId: 'app-btn-connect' };
 
+  /** "Connect (Legacy EVM)" button. */
+  private readonly connectLegacyButton = { testId: 'app-btn-connect-legacy' };
+
+  /** "Connect (Wagmi)" button. */
+  private readonly connectWagmiButton = { testId: 'app-btn-connect-wagmi' };
+
   /** "Disconnect All" button — calls sdkDisconnect() on the mm-connect dapp. */
   private readonly disconnectButton = { testId: 'app-btn-disconnect' };
 
@@ -43,6 +49,67 @@ export class TestDappMmConnect {
    * non-empty (i.e., a multichain session is active).
    */
   private readonly scopesSection = { testId: 'app-section-scopes' };
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // Legacy EVM card selectors (TEST_IDS.legacyEvm.*)
+  // ──────────────────────────────────────────────────────────────────────────
+
+  private readonly legacyCard = { testId: 'legacy-evm-card' };
+
+  private readonly legacyChainIdValue =
+    '[data-testid="legacy-evm-chain-id-value"]';
+
+  private readonly legacyActiveAccount =
+    '[data-testid="legacy-evm-active-account"]';
+
+  private readonly legacyResponseText =
+    '[data-testid="legacy-evm-response-text"]';
+
+  private readonly legacyBtnPersonalSign = {
+    testId: 'legacy-evm-btn-personal-sign',
+  };
+
+  private readonly legacyBtnSendTransaction = {
+    testId: 'legacy-evm-btn-send-transaction',
+  };
+
+  private readonly legacyBtnSwitchToPolygon = {
+    testId: 'legacy-evm-btn-switch-polygon',
+  };
+
+  private readonly legacyBtnSwitchToMainnet = {
+    testId: 'legacy-evm-btn-switch-mainnet',
+  };
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // Wagmi card selectors (TEST_IDS.wagmi.*)
+  // ──────────────────────────────────────────────────────────────────────────
+
+  private readonly wagmiCard = { testId: 'wagmi-card' };
+
+  private readonly wagmiChainIdValue = '[data-testid="wagmi-chain-id-value"]';
+
+  private readonly wagmiActiveAccount = '[data-testid="wagmi-active-account"]';
+
+  private readonly wagmiInputMessage = '[data-testid="wagmi-input-message"]';
+
+  private readonly wagmiBtnSignMessage = { testId: 'wagmi-btn-sign-message' };
+
+  private readonly wagmiSignatureResult =
+    '[data-testid="wagmi-signature-result"]';
+
+  private readonly wagmiInputToAddress =
+    '[data-testid="wagmi-input-to-address"]';
+
+  private readonly wagmiInputAmount = '[data-testid="wagmi-input-amount"]';
+
+  private readonly wagmiBtnSendTransaction = {
+    testId: 'wagmi-btn-send-transaction',
+  };
+
+  private readonly wagmiTxError = '[data-testid="wagmi-tx-error"]';
+
+  private readonly wagmiTxHashResult = '[data-testid="wagmi-tx-hash-result"]';
 
   constructor(driver: Driver) {
     this.driver = driver;
@@ -328,6 +395,237 @@ export class TestDappMmConnect {
     assert.ok(
       typeof parsed.signatureType === 'string',
       `Expected signMessage result for ${scope} to include string "signatureType", got: "${resultText}"`,
+    );
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // Legacy EVM card
+  // ──────────────────────────────────────────────────────────────────────────
+
+  async connectLegacy(): Promise<void> {
+    await this.driver.clickElement(this.connectLegacyButton);
+  }
+
+  async checkLegacyCardVisible(): Promise<void> {
+    await this.driver.waitForSelector(this.legacyCard);
+  }
+
+  /**
+   * Return the hex chain ID shown in the Legacy EVM card (e.g. "0x1").
+   * Waits for a specific expected value to appear before returning.
+   *
+   * @param expectedChainId - Hex chain ID to wait for, e.g. '0x89'
+   */
+  async waitForLegacyChainId(expectedChainId: string): Promise<void> {
+    await this.driver.waitForSelector({
+      css: this.legacyChainIdValue,
+      text: expectedChainId,
+    });
+  }
+
+  /** Return the current chain ID text without waiting for a specific value. */
+  async getLegacyChainId(): Promise<string> {
+    const el = await this.driver.waitForSelector(this.legacyChainIdValue);
+    return el.getText();
+  }
+
+  /**
+   * Wait until the legacy active-account element shows the expected address.
+   * Uses case-insensitive comparison because the dapp may render
+   * checksummed addresses while tests pass lowercase.
+   *
+   * @param expectedAddress - The address to wait for
+   */
+  async waitForLegacyActiveAccount(expectedAddress: string): Promise<void> {
+    await this.driver.waitUntil(
+      async () => {
+        try {
+          const el = await this.driver.findElement(this.legacyActiveAccount);
+          const text = await el.getText();
+          return text.toLowerCase().includes(expectedAddress.toLowerCase());
+        } catch {
+          return false;
+        }
+      },
+      { interval: 500, timeout: this.driver.timeout },
+    );
+  }
+
+  /**
+   * Assert the active-account element is absent.
+   * This is the expected state after accountsChanged([]) fires (no permission).
+   */
+  async checkLegacyAccountNotConnected(): Promise<void> {
+    await this.driver.assertElementNotPresent(this.legacyActiveAccount);
+  }
+
+  /**
+   * Wait for the legacy response text element to contain the expected text.
+   *
+   * @param expectedText - Text that the response element must contain.
+   */
+  async checkLegacyResponse(expectedText: string): Promise<void> {
+    await this.driver.waitForSelector({
+      css: this.legacyResponseText,
+      text: expectedText,
+    });
+  }
+
+  async clickLegacyPersonalSign(): Promise<void> {
+    await this.driver.clickElement(this.legacyBtnPersonalSign);
+  }
+
+  async clickLegacySendTransaction(): Promise<void> {
+    await this.driver.clickElement(this.legacyBtnSendTransaction);
+  }
+
+  /**
+   * Click the "Switch to Polygon" button in the Legacy EVM card.
+   * Triggers wallet_switchEthereumChain('0x89').
+   */
+  async clickLegacySwitchToPolygon(): Promise<void> {
+    await this.driver.clickElement(this.legacyBtnSwitchToPolygon);
+  }
+
+  /**
+   * Click the "Switch to Mainnet" button in the Legacy EVM card.
+   * Only visible when the current chain is not 0x1.
+   * Triggers wallet_switchEthereumChain('0x1').
+   */
+  async clickLegacySwitchToMainnet(): Promise<void> {
+    await this.driver.clickElement(this.legacyBtnSwitchToMainnet);
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // Wagmi card
+  // ──────────────────────────────────────────────────────────────────────────
+
+  async connectWagmi(): Promise<void> {
+    await this.driver.clickElement(this.connectWagmiButton);
+  }
+
+  async checkWagmiCardVisible(): Promise<void> {
+    await this.driver.waitForSelector(this.wagmiCard);
+  }
+
+  /**
+   * Wait for the wagmi chain ID display to show a specific value.
+   * The wagmi card shows chain IDs as decimal numbers (e.g. "10" for Optimism).
+   *
+   * @param expectedChainId - Decimal or string chain ID to wait for, e.g. '10'
+   */
+  async waitForWagmiChainId(expectedChainId: string): Promise<void> {
+    await this.driver.waitForSelector({
+      css: this.wagmiChainIdValue,
+      text: expectedChainId,
+    });
+  }
+
+  /** Return the current wagmi chain ID text without waiting for a specific value. */
+  async getWagmiChainId(): Promise<string> {
+    const el = await this.driver.waitForSelector(this.wagmiChainIdValue);
+    return el.getText();
+  }
+
+  /**
+   * Wait until the wagmi active-account element shows the expected address.
+   * Uses case-insensitive comparison because wagmi may render
+   * checksummed addresses while tests pass lowercase.
+   *
+   * @param expectedAddress - The address to wait for
+   */
+  async waitForWagmiActiveAccount(expectedAddress: string): Promise<void> {
+    await this.driver.waitUntil(
+      async () => {
+        try {
+          const el = await this.driver.findElement(this.wagmiActiveAccount);
+          const text = await el.getText();
+          return text.toLowerCase().includes(expectedAddress.toLowerCase());
+        } catch {
+          return false;
+        }
+      },
+      { interval: 500, timeout: this.driver.timeout },
+    );
+  }
+
+  /**
+   * Assert the wagmi active-account element is absent.
+   * Expected after accountsChanged([]) fires (wagmi disconnects).
+   */
+  async checkWagmiAccountNotConnected(): Promise<void> {
+    await this.driver.assertElementNotPresent(this.wagmiActiveAccount);
+  }
+
+  /**
+   * Fill the wagmi sign-message input and submit the form.
+   * Opens a personal_sign confirmation in the extension.
+   *
+   * @param message - The message to sign
+   */
+  async signWagmiMessage(message: string): Promise<void> {
+    await this.driver.fill(this.wagmiInputMessage, message);
+    await this.driver.clickElement(this.wagmiBtnSignMessage);
+  }
+
+  /**
+   * Wait for the wagmi signature result element to contain the expected text.
+   *
+   * @param expectedText - Text that the signature result element must contain.
+   */
+  async checkWagmiSignatureResult(expectedText: string): Promise<void> {
+    await this.driver.waitForSelector({
+      css: this.wagmiSignatureResult,
+      text: expectedText,
+    });
+  }
+
+  /**
+   * Fill the wagmi send-transaction form and submit it.
+   * Opens a transaction confirmation in the extension.
+   *
+   * @param to     - Recipient address (hex)
+   * @param amount - ETH amount as a decimal string, e.g. "0.0001"
+   */
+  async sendWagmiTransaction(to: string, amount: string): Promise<void> {
+    await this.driver.fill(this.wagmiInputToAddress, to);
+    await this.driver.fill(this.wagmiInputAmount, amount);
+    await this.driver.clickElement(this.wagmiBtnSendTransaction);
+  }
+
+  /**
+   * Wait for the wagmi transaction hash element to contain the expected text.
+   *
+   * @param expectedText - Text that the tx hash element must contain.
+   */
+  async checkWagmiTxHash(expectedText: string): Promise<void> {
+    await this.driver.waitForSelector({
+      css: this.wagmiTxHashResult,
+      text: expectedText,
+    });
+  }
+
+  /**
+   * Wait for the wagmi tx error element to contain the expected text.
+   *
+   * @param expectedText - Text that the error element must contain.
+   */
+  async checkWagmiTxError(expectedText: string): Promise<void> {
+    await this.driver.waitForSelector({
+      css: this.wagmiTxError,
+      text: expectedText,
+    });
+  }
+
+  /**
+   * Click the "Switch to <chain>" button in the Wagmi card.
+   * Triggers wallet_switchEthereumChain to the given chain.
+   *
+   * @param chainId - Numeric chain ID matching a configured wagmi chain (e.g. 10 for Optimism)
+   */
+  async clickWagmiSwitchChain(chainId: number): Promise<void> {
+    await this.driver.clickElement(
+      `[data-testid="wagmi-btn-switch-chain-${chainId}"]`,
     );
   }
 }
