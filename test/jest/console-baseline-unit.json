@@ -718,9 +718,7 @@
     "ui/pages/confirm-decrypt-message/confirm-decrypt-message.component.test.js": {
       "React: Act warnings (component updates not wrapped)": 16
     },
-    "ui/pages/confirmations/cancel-speedup/cancel-speedup.test.tsx": {
-      "React: PropTypes validation failures": 2
-    },
+    "ui/pages/confirmations/cancel-speedup/cancel-speedup.test.tsx": {},
     "ui/pages/confirmations/components/UI/send-hero/send-hero.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 7,
       "error: Warning: React does not recognize": 5
@@ -1156,8 +1154,8 @@
       "Reselect: Identity function warnings": 4
     },
     "ui/pages/confirmations/confirm/confirm.test.tsx": {
-      "MetaMask: Background connection not initialized": 262,
-      "React: Act warnings (component updates not wrapped)": 4,
+      "MetaMask: Background connection not initialized": 235,
+      "React: Act warnings (component updates not wrapped)": 3,
       "Reselect: Identity function warnings": 7
     },
     "ui/pages/confirmations/confirmation/templates/create-snap-account.test.js": {
@@ -1200,7 +1198,6 @@
       "Reselect: Identity function warnings": 3
     },
     "ui/pages/confirmations/hooks/alerts/transactions/useGasFeeLowAlerts.test.tsx": {
-      "MetaMask: Background connection not initialized": 27,
       "Reselect: Identity function warnings": 3
     },
     "ui/pages/confirmations/hooks/alerts/transactions/useGasSponsorshipWarningAlerts.test.ts": {
