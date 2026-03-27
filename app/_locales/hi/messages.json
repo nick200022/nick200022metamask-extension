@@ -5416,9 +5416,6 @@
   "perpsAvailableBalance": {
     "message": "उपलब्ध बैलेंस"
   },
-  "perpsAvailableToClose": {
-    "message": "क्लोज़ करने के लिए उपलब्ध है"
-  },
   "perpsAvailableToTrade": {
     "message": "ट्रेड करने के लिए उपलब्ध है",
     "description": "Label for the available balance that can be used for trading"
@@ -5434,6 +5431,9 @@
   },
   "perpsCloseLong": {
     "message": "लॉन्ग क्लोज़ करें"
+  },
+  "perpsClosePartialMinNotional": {
+    "message": "Partial closes must be at least $1 in USD value. Increase the close amount or set the slider to 100%."
   },
   "perpsClosePosition": {
     "message": "पोज़िशन बंद करें"

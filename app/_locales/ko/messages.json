@@ -5416,9 +5416,6 @@
   "perpsAvailableBalance": {
     "message": "사용 가능한 잔액"
   },
-  "perpsAvailableToClose": {
-    "message": "청산 가능"
-  },
   "perpsAvailableToTrade": {
     "message": "거래 가능",
     "description": "Label for the available balance that can be used for trading"
@@ -5434,6 +5431,9 @@
   },
   "perpsCloseLong": {
     "message": "롱 청산"
+  },
+  "perpsClosePartialMinNotional": {
+    "message": "Partial closes must be at least $1 in USD value. Increase the close amount or set the slider to 100%."
   },
   "perpsClosePosition": {
     "message": "포지션 종료"

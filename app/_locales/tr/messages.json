@@ -5416,9 +5416,6 @@
   "perpsAvailableBalance": {
     "message": "Kullanılabilir bakiye"
   },
-  "perpsAvailableToClose": {
-    "message": "Kapatılabilir"
-  },
   "perpsAvailableToTrade": {
     "message": "İşlem yapılabilir",
     "description": "Label for the available balance that can be used for trading"
@@ -5434,6 +5431,9 @@
   },
   "perpsCloseLong": {
     "message": "Long pozisyonu kapat"
+  },
+  "perpsClosePartialMinNotional": {
+    "message": "Partial closes must be at least $1 in USD value. Increase the close amount or set the slider to 100%."
   },
   "perpsClosePosition": {
     "message": "Pozisyonu kapat"

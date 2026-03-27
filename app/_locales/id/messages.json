@@ -5416,9 +5416,6 @@
   "perpsAvailableBalance": {
     "message": "Saldo tersedia"
   },
-  "perpsAvailableToClose": {
-    "message": "Tersedia untuk ditutup"
-  },
   "perpsAvailableToTrade": {
     "message": "Tersedia untuk diperdagangkan",
     "description": "Label for the available balance that can be used for trading"
@@ -5434,6 +5431,9 @@
   },
   "perpsCloseLong": {
     "message": "Tutup posisi Long"
+  },
+  "perpsClosePartialMinNotional": {
+    "message": "Partial closes must be at least $1 in USD value. Increase the close amount or set the slider to 100%."
   },
   "perpsClosePosition": {
     "message": "Tutup posisi"

@@ -5416,9 +5416,6 @@
   "perpsAvailableBalance": {
     "message": "Số dư khả dụng"
   },
-  "perpsAvailableToClose": {
-    "message": "Có sẵn để đóng"
-  },
   "perpsAvailableToTrade": {
     "message": "Có sẵn để giao dịch",
     "description": "Label for the available balance that can be used for trading"
@@ -5434,6 +5431,9 @@
   },
   "perpsCloseLong": {
     "message": "Đóng vị thế mua khống"
+  },
+  "perpsClosePartialMinNotional": {
+    "message": "Partial closes must be at least $1 in USD value. Increase the close amount or set the slider to 100%."
   },
   "perpsClosePosition": {
     "message": "Đóng vị thế"

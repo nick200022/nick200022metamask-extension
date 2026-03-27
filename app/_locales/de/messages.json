@@ -5416,9 +5416,6 @@
   "perpsAvailableBalance": {
     "message": "Verfügbares Guthaben"
   },
-  "perpsAvailableToClose": {
-    "message": "Zum Schließen verfügbar"
-  },
   "perpsAvailableToTrade": {
     "message": "Zum Handeln verfügbar",
     "description": "Label for the available balance that can be used for trading"
@@ -5434,6 +5431,9 @@
   },
   "perpsCloseLong": {
     "message": "Long-Position schließen"
+  },
+  "perpsClosePartialMinNotional": {
+    "message": "Partial closes must be at least $1 in USD value. Increase the close amount or set the slider to 100%."
   },
   "perpsClosePosition": {
     "message": "Position schließen"

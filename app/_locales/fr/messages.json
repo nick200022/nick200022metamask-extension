@@ -5416,9 +5416,6 @@
   "perpsAvailableBalance": {
     "message": "Solde disponible"
   },
-  "perpsAvailableToClose": {
-    "message": "Disponible pour clôturer"
-  },
   "perpsAvailableToTrade": {
     "message": "Disponible pour le trading",
     "description": "Label for the available balance that can be used for trading"
@@ -5434,6 +5431,9 @@
   },
   "perpsCloseLong": {
     "message": "Fermer la position longue"
+  },
+  "perpsClosePartialMinNotional": {
+    "message": "Partial closes must be at least $1 in USD value. Increase the close amount or set the slider to 100%."
   },
   "perpsClosePosition": {
     "message": "Fermer la position"

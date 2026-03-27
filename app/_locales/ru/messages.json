@@ -5416,9 +5416,6 @@
   "perpsAvailableBalance": {
     "message": "Доступный баланс"
   },
-  "perpsAvailableToClose": {
-    "message": "Доступно для закрытия"
-  },
   "perpsAvailableToTrade": {
     "message": "Доступно для торговли",
     "description": "Label for the available balance that can be used for trading"
@@ -5434,6 +5431,9 @@
   },
   "perpsCloseLong": {
     "message": "Закрыть длинную позицию"
+  },
+  "perpsClosePartialMinNotional": {
+    "message": "Partial closes must be at least $1 in USD value. Increase the close amount or set the slider to 100%."
   },
   "perpsClosePosition": {
     "message": "Закрыть позицию"
