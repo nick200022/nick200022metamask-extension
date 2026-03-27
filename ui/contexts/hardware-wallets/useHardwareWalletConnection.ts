@@ -323,6 +323,8 @@ export const useHardwareWalletConnection = ({
       }
 
       const ensurePromise = (async (): Promise<boolean> => {
+        refs.isEnsuringDeviceReadyRef.current = true;
+
         const abortSignalAtStart = refs.abortControllerRef.current?.signal;
         if (abortSignalAtStart?.aborted) {
           return false;
@@ -416,6 +418,8 @@ export const useHardwareWalletConnection = ({
         if (trackedPromise === ensurePromise) {
           refs.ensureDeviceReadyPromiseRef.current.delete(requireBlindSigning);
         }
+        refs.isEnsuringDeviceReadyRef.current =
+          refs.ensureDeviceReadyPromiseRef.current.size > 0;
       });
 
       return ensurePromise;
