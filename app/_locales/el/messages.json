@@ -4148,10 +4148,6 @@
     "message": "Μπόνους προς εξαργύρωση",
     "description": "Label for the claimable bonus row in the mUSD conversion confirmation screen"
   },
-  "musdClaimableBonusTooltip": {
-    "message": "Το ετήσιο μπόνους που έχετε κερδίσει για τη διατήρηση mUSD. Το μπόνους σας μπορείτε να το εξαργυρώσετε καθημερινά στο δίκτυο Linea. $1",
-    "description": "$1 is the 'Terms apply' link"
-  },
   "musdConversionActivityTitle": {
     "message": "Μετατρέψτε $1 σε mUSD",
     "description": "$1 is the source token symbol (e.g., USDC)"
@@ -4176,10 +4172,6 @@
   },
   "musdEducationGetStarted": {
     "message": "Ξεκινήστε"
-  },
-  "musdEducationHeadline": {
-    "message": "ΚΕΡΔΙΣΤΕ $1% ΣΤΑ STABLECOINS",
-    "description": "$1 is the bonus APY percentage. Line break between ON and STABLECOINS matches splash layout."
   },
   "musdEducationNotNow": {
     "message": "Όχι τώρα"
@@ -5473,9 +5465,6 @@
   },
   "perpsDirection": {
     "message": "Κατεύθυνση"
-  },
-  "perpsDisclaimer": {
-    "message": "Οι συναλλαγές σε perpetuals ενέχουν σημαντικό κίνδυνο. Ενδέχεται να χάσετε περισσότερα από την αρχική σας επένδυση. Αυτό δεν αποτελεί οικονομική συμβουλή."
   },
   "perpsEmptyDescription": {
     "message": "Κάντε συναλλαγές σε perpetuals με μόχλευση. Ανοίξτε την πρώτη σας θέση για να ξεκινήσετε."
@@ -7878,9 +7867,6 @@
   },
   "somethingIsWrong": {
     "message": "Κάτι πήγε στραβά. Δοκιμάστε να φορτώσετε ξανά τη σελίδα."
-  },
-  "somethingWentWrong": {
-    "message": "Δεν ήταν δυνατή η φόρτωση αυτής της σελίδας."
   },
   "sortBy": {
     "message": "Ταξινόμηση κατά"

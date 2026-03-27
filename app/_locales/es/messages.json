@@ -4148,10 +4148,6 @@
     "message": "Bonificación reclamable",
     "description": "Label for the claimable bonus row in the mUSD conversion confirmation screen"
   },
-  "musdClaimableBonusTooltip": {
-    "message": "La bonificación anualizada que has ganado por mantener mUSD. Puedes reclamar tu bono diariamente en Linea. $1",
-    "description": "$1 is the 'Terms apply' link"
-  },
   "musdConversionActivityTitle": {
     "message": "Convertir $1 a mUSD",
     "description": "$1 is the source token symbol (e.g., USDC)"
@@ -4176,10 +4172,6 @@
   },
   "musdEducationGetStarted": {
     "message": "Comenzar"
-  },
-  "musdEducationHeadline": {
-    "message": "OBTÉN $1 % EN MONEDAS ESTABLES",
-    "description": "$1 is the bonus APY percentage. Line break between ON and STABLECOINS matches splash layout."
   },
   "musdEducationNotNow": {
     "message": "Ahora no"
@@ -5473,9 +5465,6 @@
   },
   "perpsDirection": {
     "message": "Dirección"
-  },
-  "perpsDisclaimer": {
-    "message": "Operar con contratos perpetuos conlleva un riesgo importante. Puedes perder más que tu inversión inicial. Esto no constituye asesoramiento financiero."
   },
   "perpsEmptyDescription": {
     "message": "Opera con contratos perpetuos con apalancamiento. Abre tu primera posición para comenzar."
@@ -7878,9 +7867,6 @@
   },
   "somethingIsWrong": {
     "message": "Algo salió mal. Intente volver a cargar la página."
-  },
-  "somethingWentWrong": {
-    "message": "No pudimos cargar esta página."
   },
   "sortBy": {
     "message": "Ordenar por"

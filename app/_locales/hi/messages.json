@@ -4148,10 +4148,6 @@
     "message": "क्लेम करने योग्य बोनस",
     "description": "Label for the claimable bonus row in the mUSD conversion confirmation screen"
   },
-  "musdClaimableBonusTooltip": {
-    "message": "mUSD रखने पर आपको मिला सालाना बोनस। आपका बोनस Linea पर रोज़ाना क्लेम किया जा सकता है। $1",
-    "description": "$1 is the 'Terms apply' link"
-  },
   "musdConversionActivityTitle": {
     "message": "$1 को mUSD में कन्वर्ट करें",
     "description": "$1 is the source token symbol (e.g., USDC)"
@@ -4176,10 +4172,6 @@
   },
   "musdEducationGetStarted": {
     "message": "शुरू करें"
-  },
-  "musdEducationHeadline": {
-    "message": "स्टेबलकॉइन्स पर $1% पाएं",
-    "description": "$1 is the bonus APY percentage. Line break between ON and STABLECOINS matches splash layout."
   },
   "musdEducationNotNow": {
     "message": "अभी नहीं"
@@ -5473,9 +5465,6 @@
   },
   "perpsDirection": {
     "message": "दिशा"
-  },
-  "perpsDisclaimer": {
-    "message": "परपेचुअल्स की ट्रेडिंग में काफी रिस्क होता है। आप अपने शुरुआती इन्वेस्टमेंट से ज़्यादा खो सकते हैं। यह फाइनेंशियल सलाह नहीं है।"
   },
   "perpsEmptyDescription": {
     "message": "लेवरेज के साथ परपेचुअल्स ट्रेड करें। शुरू करने के लिए अपनी पहली पोज़िशन खोलें।"
@@ -7878,9 +7867,6 @@
   },
   "somethingIsWrong": {
     "message": "कुछ गड़बड़ हो गया है। पेज को फिर से लोड करने की कोशिश करें।"
-  },
-  "somethingWentWrong": {
-    "message": "हम यह पेज लोड नहीं कर सके।"
   },
   "sortBy": {
     "message": "इसके अनुसार क्रमबद्ध करें"

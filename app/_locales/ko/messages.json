@@ -4148,10 +4148,6 @@
     "message": "청구 가능한 보너스",
     "description": "Label for the claimable bonus row in the mUSD conversion confirmation screen"
   },
-  "musdClaimableBonusTooltip": {
-    "message": "mUSD를 보유하여 받은 연환산 보너스입니다. 보너스는 Linea에서 매일 청구할 수 있습니다. $1",
-    "description": "$1 is the 'Terms apply' link"
-  },
   "musdConversionActivityTitle": {
     "message": "$1을(를) mUSD로 전환",
     "description": "$1 is the source token symbol (e.g., USDC)"
@@ -4176,10 +4172,6 @@
   },
   "musdEducationGetStarted": {
     "message": "시작하기"
-  },
-  "musdEducationHeadline": {
-    "message": "스테이블 코인의 $1% 받기",
-    "description": "$1 is the bonus APY percentage. Line break between ON and STABLECOINS matches splash layout."
   },
   "musdEducationNotNow": {
     "message": "나중에"
@@ -5473,9 +5465,6 @@
   },
   "perpsDirection": {
     "message": "방향"
-  },
-  "perpsDisclaimer": {
-    "message": "무기한 선물 거래에는 상당한 위험이 따르며, 초기 투자금보다 더 큰 손실이 발생할 수 있습니다. 본 내용은 투자 자문이 아닙니다."
   },
   "perpsEmptyDescription": {
     "message": "레버리지를 이용해 무기한 선물 거래하세요. 첫 번째 포지션을 열고 시작하세요."
@@ -7878,9 +7867,6 @@
   },
   "somethingIsWrong": {
     "message": "문제가 발생했습니다. 페이지를 다시 로드하세요."
-  },
-  "somethingWentWrong": {
-    "message": "죄송합니다! 문제가 생겼습니다."
   },
   "sortBy": {
     "message": "정렬 기준:"

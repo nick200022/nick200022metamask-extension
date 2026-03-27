@@ -4148,10 +4148,6 @@
     "message": "可领取奖励",
     "description": "Label for the claimable bonus row in the mUSD conversion confirmation screen"
   },
-  "musdClaimableBonusTooltip": {
-    "message": "您持有 mUSD 所获得的年化奖励。该奖励可在 Linea 上每日领取。$1",
-    "description": "$1 is the 'Terms apply' link"
-  },
   "musdConversionActivityTitle": {
     "message": "将 $1 兑换为 mUSD",
     "description": "$1 is the source token symbol (e.g., USDC)"
@@ -4176,10 +4172,6 @@
   },
   "musdEducationGetStarted": {
     "message": "开始使用"
-  },
-  "musdEducationHeadline": {
-    "message": "获得稳定币的 $1% 奖励",
-    "description": "$1 is the bonus APY percentage. Line break between ON and STABLECOINS matches splash layout."
   },
   "musdEducationNotNow": {
     "message": "暂时不"
@@ -5473,9 +5465,6 @@
   },
   "perpsDirection": {
     "message": "方向"
-  },
-  "perpsDisclaimer": {
-    "message": "交易永续合约存在重大风险。您可能损失超过初始投资的金额。本文不构成财务建议。"
   },
   "perpsEmptyDescription": {
     "message": "使用杠杆交易永续合约。开设您的首个仓位即可开始。"
@@ -7878,9 +7867,6 @@
   },
   "somethingIsWrong": {
     "message": "出错了。尝试重新加载页面。"
-  },
-  "somethingWentWrong": {
-    "message": "哎呀！出了点问题。"
   },
   "sortBy": {
     "message": "排序方式"
