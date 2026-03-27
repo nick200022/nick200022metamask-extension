@@ -47,6 +47,7 @@
     "hasShownMultichainAccountsIntroModal": "boolean",
     "isRampCardClosed": false,
     "isWalletResetInProgress": "boolean",
+    "lastQrScanCompletedSuccessfully": null,
     "lastUpdatedAt": null,
     "lastViewedUserSurvey": null,
     "musdConversionDismissedCtaKeys": "object",
