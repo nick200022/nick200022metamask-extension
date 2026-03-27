@@ -69,6 +69,7 @@ async function createSnapMock(options: {
       `${NPM_REGISTRY_METAMASK_BASE_URL}/${snapNamePrefix}/-/${snapNamePrefix}-${VERSION}.tgz`,
     )
     .thenCallback(() => {
+      console.log("This is mocked")
       return {
         status: 200,
         rawBody: fs.readFileSync(SNAP_PATH),
