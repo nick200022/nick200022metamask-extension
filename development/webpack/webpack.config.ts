@@ -239,14 +239,15 @@ const jsxLoader = getSwcLoader('ecmascript', true, safeVariables, swcConfig);
 const npmLoader = getSwcLoader('ecmascript', false, {}, swcConfig);
 const cjsLoader = getSwcLoader('ecmascript', false, {}, swcConfig, 'commonjs');
 const threadLoaderConfig = getThreadLoader({
-  threads: args.resolvedThreads,
-  jobsPerThread: args.resolvedJobs,
+  threads: args.threads,
+  jobsPerThread: args.jobsPerThread,
   watch: args.watch,
 });
 const reactCompilerConfig = getReactCompilerLoader({
   target: '17',
   verbose: args.reactCompilerVerbose,
   debug: args.reactCompilerDebug,
+  threadLoaderEnabled: threadLoaderConfig !== null,
 });
 
 const threadLoaderRule = threadLoaderConfig
@@ -560,7 +561,7 @@ const config = {
   ignoreWarnings: [
     /the following module ids can't be controlled by policy and must be ignored at runtime/u,
     // Optional perps-controller: dynamic optional provider not shipped in this build
-    // TODO: Remove this once the MYX provider is included in the published
+    // TODO: Remove this once the MYX provider is included in the published build
     /MYXProvider\.mjs/u,
   ],
 } as const satisfies Configuration;
