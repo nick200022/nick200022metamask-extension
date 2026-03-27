@@ -9,6 +9,8 @@ import {
   PRIORITY_STATUS_HASH,
   PENDING_STATUS_HASH,
   EXCLUDED_TRANSACTION_TYPES,
+  TOAST_EXCLUDED_TRANSACTION_TYPES,
+  TOAST_EXCLUDED_NON_EVM_TRANSACTION_TYPES,
 } from '../helpers/constants/transactions';
 import txHelper from '../helpers/utils/tx-helper';
 import { SmartTransactionStatus } from '../../shared/constants/transaction';
@@ -22,6 +24,7 @@ import {
   createShallowEqualInputAndResultSelector,
   createParameterizedShallowEqualSelector,
 } from '../../shared/lib/selectors/selector-creators';
+import { selectBridgeApprovalTxIds } from './evm-transaction-ids';
 import { getSelectedInternalAccount } from './accounts';
 import { hasPendingApprovals, getApprovalRequestsByType } from './approvals';
 import { EMPTY_ARRAY, EMPTY_OBJECT } from './shared';
@@ -39,6 +42,59 @@ export const getTransactions = createSelector(
       return EMPTY_ARRAY;
     }
     return [...transactions].sort((a, b) => a.time - b.time); // Ascending
+  },
+);
+
+/**
+ * Returns EVM transactions eligible for toast notifications.
+ * Excludes transaction types in TOAST_EXCLUDED_TRANSACTION_TYPES and
+ * bridge approval transactions (tracked separately via bridge history).
+ *
+ * @param {object} state - Root state
+ * @returns {object[]} Filtered array of transaction objects
+ */
+export const selectEvmTransactionsForToast = createSelector(
+  getTransactions,
+  selectBridgeApprovalTxIds,
+  (transactions, bridgeApprovalIds) => {
+    if (transactions.length === 0) {
+      return EMPTY_ARRAY;
+    }
+
+    return transactions.filter(
+      (tx) =>
+        Boolean(tx.type) &&
+        !TOAST_EXCLUDED_TRANSACTION_TYPES.has(tx.type) &&
+        !bridgeApprovalIds.has(tx.id?.toLowerCase()),
+    );
+  },
+);
+
+/**
+ * Returns non-EVM transactions for toast notifications
+ *
+ * @param {object} state - Root state
+ * @returns {object[]} Filtered array of non-EVM transaction objects
+ */
+export const selectNonEvmTransactionsForToast = createDeepEqualSelector(
+  (state) => state.metamask?.nonEvmTransactions,
+  (nonEvmTransactionsMap) => {
+    if (!nonEvmTransactionsMap) {
+      return EMPTY_ARRAY;
+    }
+
+    return Object.values(nonEvmTransactionsMap)
+      .flatMap((byChainMap) =>
+        Object.values(byChainMap ?? {}).flatMap(
+          (entry) => entry?.transactions ?? EMPTY_ARRAY,
+        ),
+      )
+      .filter((transaction) => {
+        const type = transaction?.type;
+        return (
+          Boolean(type) && !TOAST_EXCLUDED_NON_EVM_TRANSACTION_TYPES.has(type)
+        );
+      });
   },
 );
 
