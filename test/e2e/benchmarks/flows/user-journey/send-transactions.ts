@@ -25,7 +25,9 @@ import {
   BENCHMARK_TYPE,
   WITH_STATE_POWER_USER,
 } from '../../utils';
+import type { WebVitalsMetrics } from '../../../../../shared/constants/benchmarks';
 import type { BenchmarkRunResult } from '../../utils/types';
+import { collectWebVitals } from '../../utils/web-vitals-collector';
 
 const RECIPIENT_ADDRESS = 'GxSJqxAyTjCjyDmPxdBBfVE9QwuMhEoHrPLRTmMyqxnU';
 
@@ -33,6 +35,7 @@ export const testTitle = 'benchmark-send-transactions-power-user';
 export const persona = BENCHMARK_PERSONA.POWER_USER;
 
 export async function runSendTransactionsBenchmark(): Promise<BenchmarkRunResult> {
+  let webVitals: WebVitalsMetrics | undefined;
   try {
     await withFixtures(
       {
@@ -101,17 +104,21 @@ export async function runSendTransactionsBenchmark(): Promise<BenchmarkRunResult
           await confirmation.checkPageIsLoaded();
         });
         performanceTracker.addTimer(timerReviewTransaction);
+
+        webVitals = await collectWebVitals(driver);
       },
     );
 
     return {
       timers: collectTimerResults(),
+      webVitals,
       success: true,
       benchmarkType: BENCHMARK_TYPE.PERFORMANCE,
     };
   } catch (error) {
     return {
       timers: collectTimerResults(),
+      webVitals,
       success: false,
       error: error instanceof Error ? error.message : String(error),
       benchmarkType: BENCHMARK_TYPE.PERFORMANCE,
