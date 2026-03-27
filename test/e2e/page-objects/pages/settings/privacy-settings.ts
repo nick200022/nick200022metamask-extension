@@ -1,5 +1,6 @@
 import { Driver } from '../../../webdriver/driver';
 import { tEn } from '../../../../lib/i18n-helpers';
+import { THIRD_PARTY_APIS_ROUTE } from '../../../../../ui/helpers/constants/routes';
 
 class PrivacySettings {
   private readonly driver: Driver;
@@ -53,10 +54,13 @@ class PrivacySettings {
   private readonly ipfsGatewayToggle =
     '[data-testid="ipfsToggle"] .toggle-button';
 
-  private readonly privacySettingsPageTitle = {
-    text: 'Security & privacy',
-    tag: 'h4',
+  private readonly privacySettingsLoadedMarker = {
+    xpath:
+      "//label[contains(@class,'toggle-button')][.//*[@data-testid='basic-functionality-toggle']]",
   };
+
+  private readonly securityAndPasswordSettingsLoadedMarker =
+    '[data-testid="reveal-seed-words"]';
 
   // reveal SRP related locators
   private readonly displayedSrpText = '[data-testid="recovery-phrase-chip-0"]';
@@ -139,7 +143,7 @@ class PrivacySettings {
 
   async checkPageIsLoaded(): Promise<void> {
     try {
-      await this.driver.waitForSelector(this.privacySettingsPageTitle);
+      await this.driver.waitForSelector(this.privacySettingsLoadedMarker);
     } catch (e) {
       console.log(
         'Timeout while waiting for Privacy & Security Settings page to be loaded',
@@ -150,13 +154,24 @@ class PrivacySettings {
     console.log('Privacy & Security Settings page is loaded');
   }
 
+  async checkSecurityAndPasswordPageIsLoaded(): Promise<void> {
+    try {
+      await this.driver.waitForSelector(
+        this.securityAndPasswordSettingsLoadedMarker,
+      );
+    } catch (e) {
+      console.log(
+        'Timeout while waiting for Security and password settings page to be loaded',
+        e,
+      );
+      throw e;
+    }
+    console.log('Security and password settings page is loaded');
+  }
+
   async checkSrpListIsLoaded(): Promise<void> {
     console.log('Check SRP list is loaded on privacy settings page');
-    const srpSelector = {
-      text: `Secret Recovery Phrase 1`,
-      tag: 'p',
-    };
-    await this.driver.waitForSelector(srpSelector);
+    await this.driver.waitForSelector('[data-testid="select-srp-container"]');
   }
 
   async deleteMetaMetrics(): Promise<void> {
@@ -264,12 +279,11 @@ class PrivacySettings {
 
   async openRevealSrpQuiz(srpIndex: number = 1): Promise<void> {
     await this.openSrpList();
-    // We only pass in the srpIndex when there are multiple SRPs
-    const srpSelector = {
+    await this.driver.waitForSelector('[data-testid="select-srp-container"]');
+    await this.driver.clickElement({
+      css: '.select-srp__container',
       text: `Secret Recovery Phrase ${srpIndex.toString()}`,
-      tag: 'p',
-    };
-    await this.driver.clickElement(srpSelector);
+    });
 
     await this.driver.waitForSelector(this.revealSrpQuizModalTitle);
   }
@@ -305,8 +319,18 @@ class PrivacySettings {
     await this.driver.clickElement(this.ipfsGatewayToggle);
   }
 
+  async goToThirdPartyApisSettings(): Promise<void> {
+    console.log('Go to Third-party APIs settings page');
+    await this.driver.executeScript(
+      `window.location.hash = ${JSON.stringify(THIRD_PARTY_APIS_ROUTE)};`,
+    );
+    await this.driver.waitForSelector(this.ipfsGatewayToggle);
+  }
+
   async toggleNetworkDetailsCheck(): Promise<void> {
     console.log('Toggle network details check on privacy settings page');
+    await this.goToThirdPartyApisSettings();
+    await this.driver.waitForSelector(this.networkDetailsCheckToggle);
     await this.driver.clickElement(this.networkDetailsCheckToggle);
   }
 
@@ -315,17 +339,17 @@ class PrivacySettings {
    *
    */
   async checkDeleteMetaMetricsDataButtonEnabled(): Promise<boolean> {
-    try {
-      await this.driver.findClickableElement(this.deleteMetaMetricsDataButton, {
-        waitAtLeastGuard: 2000,
-        timeout: 5000,
-      });
-    } catch (e) {
-      console.log('Delete MetaMetrics data button not enabled', e);
-      return false;
-    }
-    console.log('Delete MetaMetrics data button is enabled');
-    return true;
+    await this.driver.waitForSelector(this.deleteMetaMetricsDataButton);
+    const button = await this.driver.findElement(
+      this.deleteMetaMetricsDataButton,
+    );
+    const isEnabled = await button.isEnabled();
+
+    console.log(
+      `Delete MetaMetrics data button is ${isEnabled ? 'enabled' : 'disabled'}`,
+    );
+
+    return isEnabled;
   }
 
   async checkDisplayedSrpCanBeCopied(): Promise<void> {

@@ -23,6 +23,7 @@ const ShowNetworkTokenToggleItem = createToggleItem({
   selector: getShowNativeTokenAsMainBalance,
   action: setShowNativeTokenAsMainBalancePreference,
   dataTestId: 'show-native-token-as-main-balance',
+  containerDataTestId: 'show-native-token-as-main-balance-toggle',
   trackEvent: {
     event: MetaMetricsEventName.SettingsUpdated,
     properties: (newValue) => ({
@@ -47,6 +48,7 @@ const AutodetectTokensToggleItem = createToggleItem({
   selector: getUseTokenDetection,
   action: setUseTokenDetection,
   dataTestId: 'autodetect-tokens',
+  containerDataTestId: 'autodetect-tokens',
 });
 
 /** Registry of setting items for the Assets page. Add new items here */

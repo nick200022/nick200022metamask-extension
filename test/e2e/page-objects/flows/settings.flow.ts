@@ -1,7 +1,7 @@
 import { Driver } from '../../webdriver/driver';
 import HomePage from '../pages/home/homepage';
 import SettingsPage from '../pages/settings/settings-page';
-import GeneralSettings from '../pages/settings/general-settings';
+import PreferencesAndDisplaySettings from '../pages/settings/preferences-and-display-settings';
 import AdvancedSettings from '../pages/settings/advanced-settings';
 
 /**
@@ -14,12 +14,12 @@ export const enableTestNetworks = async (driver: Driver): Promise<void> => {
   await homePage.headerNavbar.openSettingsPage();
 
   const settingsPage = new SettingsPage(driver);
-  await settingsPage.clickAdvancedTab();
+  await settingsPage.goToAdvancedSettings();
 
   const advancedSettings = new AdvancedSettings(driver);
   await advancedSettings.checkPageIsLoaded();
   await advancedSettings.toggleShowTestnets();
-  await settingsPage.closeSettingsPage();
+  await settingsPage.clickBackButton();
 };
 
 /**
@@ -33,10 +33,13 @@ export const enableNativeTokenAsMainBalance = async (
   const homePage = new HomePage(driver);
   await homePage.headerNavbar.openSettingsPage();
 
-  const generalSettings = new GeneralSettings(driver);
-  await generalSettings.checkPageIsLoaded();
-  await generalSettings.toggleShowNativeTokenAsMainBalance();
-
   const settingsPage = new SettingsPage(driver);
-  await settingsPage.closeSettingsPage();
+  await settingsPage.checkPageIsLoaded();
+  await settingsPage.goToAssetsSettings();
+
+  const assetsSettings = new PreferencesAndDisplaySettings(driver);
+  await assetsSettings.checkAssetsPageIsLoaded();
+  await assetsSettings.toggleShowNativeTokenAsMainBalance();
+
+  await settingsPage.clickBackButton();
 };
