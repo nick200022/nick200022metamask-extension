@@ -23,8 +23,8 @@ import {
 import Tooltip from '../../../../../components/ui/tooltip';
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import { useConfirmContext } from '../../../context/confirm';
-import { isEnforcedSimulationsEligible } from '../../../../../../shared/lib/transaction/enforced-simulations';
 import { applyTransactionContainersExisting } from '../../../../../store/actions';
+import { useIsEnforcedSimulationsEligible } from '../../../hooks/useIsEnforcedSimulationsEligible';
 
 const ADDED_PROTECTION_LEARN_MORE_URL =
   'https://support.metamask.io/privacy-and-security/staying-safe-in-web3/what-are-enforced-simulations/';
@@ -32,15 +32,26 @@ const ADDED_PROTECTION_LEARN_MORE_URL =
 export function EnforcedSimulationsRow() {
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
 
-  const isSupported = isEnforcedSimulationsEligible(currentConfirmation);
-
   const { containerTypes, id: transactionId } = currentConfirmation ?? {};
+
+  const isEligible = useIsEnforcedSimulationsEligible();
 
   const isEnabled = containerTypes?.includes(
     TransactionContainerType.EnforcedSimulations,
   );
 
-  if (!isSupported) {
+  useEffect(() => {
+    if (!isEligible || isEnabled || !transactionId) {
+      return;
+    }
+
+    applyTransactionContainersExisting(transactionId, [
+      ...(containerTypes ?? []),
+      TransactionContainerType.EnforcedSimulations,
+    ]);
+  }, [isEligible, isEnabled, transactionId, containerTypes]);
+
+  if (!isEligible) {
     return null;
   }
 

@@ -1,5 +1,4 @@
 import {
-  AfterSimulateHook,
   BeforeSignHook,
   TransactionContainerType,
   TransactionMeta,
@@ -7,85 +6,64 @@ import {
 import { createProjectLogger } from '@metamask/utils';
 import { TransactionControllerInitMessenger } from '../../../controller-init/messengers/transaction-controller-messenger';
 import { applyTransactionContainers } from '../containers/util';
-import { isEnforcedSimulationsEligible } from '../../../../../shared/lib/transaction/enforced-simulations';
 
 const log = createProjectLogger('enforce-simulation-hook');
 
 export class EnforceSimulationHook {
   #messenger: TransactionControllerInitMessenger;
 
+  #isEligible: (transactionMeta: TransactionMeta) => boolean;
+
   constructor({
     messenger,
+    isEligible,
   }: {
     messenger: TransactionControllerInitMessenger;
+    isEligible: (transactionMeta: TransactionMeta) => boolean;
   }) {
     this.#messenger = messenger;
-  }
-
-  getAfterSimulateHook(): AfterSimulateHook {
-    return this.#hook.bind(this, {});
+    this.#isEligible = isEligible;
   }
 
   getBeforeSignHook(): BeforeSignHook {
-    return this.#hook.bind(this, { isFinal: true });
-  }
+    return async (request: { transactionMeta: TransactionMeta }) => {
+      const { transactionMeta } = request;
+      const { containerTypes, txParamsOriginal } = transactionMeta;
 
-  async #hook(
-    options: { isFinal?: boolean },
-    request: {
-      transactionMeta: TransactionMeta;
-    },
-  ) {
-    const { transactionMeta } = request;
-    const { isFinal } = options;
+      if (!this.#isEligible(transactionMeta)) {
+        log('Skipping as not eligible');
+        return {};
+      }
 
-    const { containerTypes, txParamsOriginal } = transactionMeta;
+      if (!containerTypes) {
+        log('Skipping as no container types set');
+        return {};
+      }
 
-    const isEligible = isEnforcedSimulationsEligible(transactionMeta);
-
-    if (!isEligible) {
-      log('Skipping as not eligible for enforced simulations');
-      return {
-        skipSimulation: false,
-      };
-    }
-
-    if (containerTypes) {
       const hasEnforcedSimulations = containerTypes.includes(
         TransactionContainerType.EnforcedSimulations,
       );
 
-      if (!isFinal && hasEnforcedSimulations) {
-        log('Skipping as simulation already enforced');
-        return {};
-      }
-
       if (!hasEnforcedSimulations) {
-        log('Skipping as user opted out of enforced simulations');
+        log('Skipping as user has not enabled enforced simulations');
         return {};
       }
-    }
 
-    if (isFinal && !txParamsOriginal) {
-      log('Cannot find original transaction parameters');
-      throw new Error('Original transaction parameters not found');
-    }
+      if (!txParamsOriginal) {
+        log('Cannot find original transaction parameters');
+        throw new Error('Original transaction parameters not found');
+      }
 
-    const newContainerTypes = [
-      ...(containerTypes ?? []),
-      TransactionContainerType.EnforcedSimulations,
-    ];
+      const { updateTransaction } = await applyTransactionContainers({
+        isApproved: true,
+        messenger: this.#messenger,
+        transactionMeta,
+        types: containerTypes,
+      });
 
-    const { updateTransaction } = await applyTransactionContainers({
-      isApproved: isFinal ?? false,
-      messenger: this.#messenger,
-      transactionMeta,
-      types: newContainerTypes,
-    });
-
-    return {
-      skipSimulation: true,
-      updateTransaction,
+      return {
+        updateTransaction,
+      };
     };
   }
 }
