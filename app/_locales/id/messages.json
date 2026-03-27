@@ -4148,10 +4148,6 @@
     "message": "Bonus yang dapat diklaim",
     "description": "Label for the claimable bonus row in the mUSD conversion confirmation screen"
   },
-  "musdClaimableBonusTooltip": {
-    "message": "Bonus tahunan yang Anda peroleh karena memiliki mUSD. Bonus dapat diklaim setiap hari di Linea. $1",
-    "description": "$1 is the 'Terms apply' link"
-  },
   "musdConversionActivityTitle": {
     "message": "Konversikan $1 ke mUSD",
     "description": "$1 is the source token symbol (e.g., USDC)"
@@ -4176,10 +4172,6 @@
   },
   "musdEducationGetStarted": {
     "message": "Mulai"
-  },
-  "musdEducationHeadline": {
-    "message": "DAPATKAN $1% UNTUK STABLECOIN",
-    "description": "$1 is the bonus APY percentage. Line break between ON and STABLECOINS matches splash layout."
   },
   "musdEducationNotNow": {
     "message": "Tidak sekarang"
@@ -5473,9 +5465,6 @@
   },
   "perpsDirection": {
     "message": "Petunjuk"
-  },
-  "perpsDisclaimer": {
-    "message": "Perdagangan perpetual melibatkan risiko yang signifikan. Anda mungkin akan kehilangan lebih dari nilai investasi awal. Ini bukanlah nasihat keuangan."
   },
   "perpsEmptyDescription": {
     "message": "Perdagangkan perpetual dengan leverage. Buka posisi pertama Anda untuk memulai."
@@ -7878,9 +7867,6 @@
   },
   "somethingIsWrong": {
     "message": "Terjadi kesalahan. Coba muat ulang halaman."
-  },
-  "somethingWentWrong": {
-    "message": "Ups! Terjadi kesalahan."
   },
   "sortBy": {
     "message": "Urutkan sesuai"

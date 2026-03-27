@@ -4148,10 +4148,6 @@
     "message": "Встребуемый бонус",
     "description": "Label for the claimable bonus row in the mUSD conversion confirmation screen"
   },
-  "musdClaimableBonusTooltip": {
-    "message": "Годовой бонус, который вы получили за владение mUSD. Ваш бонус можно получать ежедневно на Linea. $1",
-    "description": "$1 is the 'Terms apply' link"
-  },
   "musdConversionActivityTitle": {
     "message": "Конвертировать $1 в mUSD",
     "description": "$1 is the source token symbol (e.g., USDC)"
@@ -4176,10 +4172,6 @@
   },
   "musdEducationGetStarted": {
     "message": "С чего начать"
-  },
-  "musdEducationHeadline": {
-    "message": "ПОЛУЧИТЕ $1% НА СТЕЙБЛКОИНАХ",
-    "description": "$1 is the bonus APY percentage. Line break between ON and STABLECOINS matches splash layout."
   },
   "musdEducationNotNow": {
     "message": "Не сейчас"
@@ -5473,9 +5465,6 @@
   },
   "perpsDirection": {
     "message": "Направление"
-  },
-  "perpsDisclaimer": {
-    "message": "Торговля перпами сопряжена со значительным риском. Вы можете потерять больше, чем ваши первоначальные инвестиции. Это не является финансовой рекомендацией."
   },
   "perpsEmptyDescription": {
     "message": "Торгуйте перпами с использованием кредитного плеча. Откройте свою первую позицию, чтобы начать."
@@ -7878,9 +7867,6 @@
   },
   "somethingIsWrong": {
     "message": "Что-то пошло не так. Попробуйте перезагрузить страницу."
-  },
-  "somethingWentWrong": {
-    "message": "Ой! Что-то пошло не так."
   },
   "sortBy": {
     "message": "Сортировать по"

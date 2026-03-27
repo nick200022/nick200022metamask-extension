@@ -4148,10 +4148,6 @@
     "message": "Thưởng có thể nhận",
     "description": "Label for the claimable bonus row in the mUSD conversion confirmation screen"
   },
-  "musdClaimableBonusTooltip": {
-    "message": "Phần thưởng quy đổi theo năm bạn đã nhận được khi nắm giữ mUSD. Bạn có thể nhận thưởng hằng ngày trên Linea. $1",
-    "description": "$1 is the 'Terms apply' link"
-  },
   "musdConversionActivityTitle": {
     "message": "Chuyển đổi $1 sang mUSD",
     "description": "$1 is the source token symbol (e.g., USDC)"
@@ -4176,10 +4172,6 @@
   },
   "musdEducationGetStarted": {
     "message": "Bắt đầu"
-  },
-  "musdEducationHeadline": {
-    "message": "NHẬN $1% TRÊN SỐ LƯỢNG ĐỒNG ỔN ĐỊNH",
-    "description": "$1 is the bonus APY percentage. Line break between ON and STABLECOINS matches splash layout."
   },
   "musdEducationNotNow": {
     "message": "Không phải bây giờ"
@@ -5473,9 +5465,6 @@
   },
   "perpsDirection": {
     "message": "Hướng"
-  },
-  "perpsDisclaimer": {
-    "message": "Giao dịch hợp đồng vĩnh cửu có rủi ro cao. Bạn có thể mất nhiều hơn số tiền đầu tư ban đầu. Đây không phải là lời khuyên tài chính."
   },
   "perpsEmptyDescription": {
     "message": "Giao dịch hợp đồng vĩnh cửu với đòn bẩy. Mở vị thế đầu tiên để bắt đầu."
@@ -7878,9 +7867,6 @@
   },
   "somethingIsWrong": {
     "message": "Đã xảy ra lỗi. Hãy thử tải lại trang."
-  },
-  "somethingWentWrong": {
-    "message": "Chúng tôi không thể tải trang này."
   },
   "sortBy": {
     "message": "Sắp xếp theo"
