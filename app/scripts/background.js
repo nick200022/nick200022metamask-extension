@@ -29,7 +29,10 @@ import {
   MESSAGE_TYPE,
 } from '../../shared/constants/app';
 import { EXTENSION_MESSAGES } from '../../shared/constants/messages';
-import { BACKGROUND_LIVENESS_METHOD } from '../../shared/constants/ui-initialization';
+import {
+  BACKGROUND_LIVENESS_METHOD,
+  BACKGROUND_INITIALIZED_METHOD,
+} from '../../shared/constants/ui-initialization';
 import {
   REJECT_NOTIFICATION_CLOSE,
   REJECT_NOTIFICATION_CLOSE_SIG,
@@ -53,12 +56,10 @@ import getFirstPreferredLangCode from '../../shared/lib/get-first-preferred-lang
 import { getManifestFlags } from '../../shared/lib/manifestFlags';
 import { DISPLAY_GENERAL_STARTUP_ERROR } from '../../shared/constants/start-up-errors';
 import { getPartnerByOrigin } from '../../shared/constants/defi-referrals';
+import { backedUpStateKeys, hasVault } from '../../shared/lib/backup';
 import { getDeferredDeepLinkFromCookie } from '../../shared/lib/deep-links/utils';
-import {
-  CorruptionHandler,
-  hasVault,
-} from './lib/state-corruption/state-corruption-recovery';
-import { backedUpStateKeys } from './lib/stores/persistence-manager';
+import { CriticalErrorHandler } from './lib/critical-error/critical-error-recovery';
+import { CorruptionHandler } from './lib/state-corruption/state-corruption-recovery';
 import { useSplitStateStorage } from './lib/use-split-state-storage';
 import migrations from './migrations';
 import Migrator from './lib/migrator';
@@ -97,12 +98,19 @@ import { ExtensionLazyListener } from './lib/extension-lazy-listener/extension-l
 import { DeepLinkRouter } from './lib/deep-links/deep-link-router';
 import { createEvent } from './lib/deep-links/metrics';
 import { getRequestSafeReload } from './lib/safe-reload';
+import {
+  readCriticalErrorRestoreSession,
+  clearCriticalErrorRestoreSession,
+  handoffRestoringTabToExtension,
+  openRestoringTabAndReload,
+} from './lib/critical-error/critical-error-tab-handoff';
+import { requestRepair } from './lib/repair';
 import { tryPostMessage } from './lib/start-up-errors/start-up-errors';
 import { CronjobControllerStorageManager } from './lib/CronjobControllerStorageManager';
 import { ReferralTriggerType } from './lib/createDefiReferralMiddleware';
 
 /**
- * @typedef {import('./lib/stores/persistence-manager').Backup} Backup
+ * @typedef {import('../../shared/lib/backup').Backup} Backup
  */
 
 // MV3 configures the ExtensionLazyListener in service-worker.ts and sets it on globalThis.stateHooks,
@@ -116,7 +124,8 @@ const BADGE_COLOR_APPROVAL = '#0376C9';
 const BADGE_MAX_COUNT = 9;
 
 const inTest = process.env.IN_TEST;
-
+let inTestRestoreInProgress = false;
+let inTestHasVault = false;
 const { safePersist, requestSafeReload, evacuate } =
   getRequestSafeReload(persistenceManager);
 
@@ -520,12 +529,14 @@ let connectEip1193;
 let connectCaipMultichain;
 
 const corruptionHandler = new CorruptionHandler();
+const criticalErrorHandler = new CriticalErrorHandler();
 /**
  * Handles the onConnect event.
  *
  * @param {browser.Runtime.Port} port - The port provided by a new context.
  */
 const handleOnConnect = async (port) => {
+  const { isMetaMaskUIPort } = parsePortInfo(port);
   if (inTest) {
     const simulatedDelay =
       getManifestFlags().testing?.simulateDelayedBackgroundResponse;
@@ -559,19 +570,62 @@ const handleOnConnect = async (port) => {
     return;
   }
 
+  let removeCriticalErrorListeners;
+  if (isMetaMaskUIPort) {
+    criticalErrorHandler.registerPortForCriticalError({
+      port,
+      repairCallback: () =>
+        requestRepair(() => openRestoringTabAndReload(requestSafeReload)),
+    });
+    removeCriticalErrorListeners = () =>
+      criticalErrorHandler.removeListenersForPort(port);
+  }
+
   // Queue up connection attempts here, waiting until after initialization
   try {
     await isInitialized;
 
+    // Notify UI that background initialization is complete, before sending state.
+    // This is sent on the raw port (like ALIVE) so the UI can distinguish between
+    // "background still initializing" vs "background initialized but state sync failed".
+    try {
+      port.postMessage({
+        data: { method: BACKGROUND_INITIALIZED_METHOD },
+        name: 'background-initialized',
+      });
+    } catch (e) {
+      log.error(
+        'MetaMask - background-initialized: Failed to message to port',
+        e,
+      );
+      return;
+    }
+
+    // For testing: skip connectWindowPostMessage to simulate state sync hang.
+    // Only when backup pre-existed at startup (i.e. after a runtime.reload(),
+    // not during the initial onboarding session) and we're not in the restore
+    // flow (so recovery can complete).
+    if (
+      inTest &&
+      getManifestFlags().testing?.simulateBackgroundStateSyncHang &&
+      !inTestRestoreInProgress &&
+      inTestHasVault
+    ) {
+      return;
+    }
+
     // This is set in `setupController`, which is called as part of initialization
-    connectWindowPostMessage(port);
+    connectWindowPostMessage(
+      port,
+      isMetaMaskUIPort ? removeCriticalErrorListeners : undefined,
+    );
   } catch (error) {
     sentry?.captureException(error);
 
     // Only handle errors for MetaMask UI connections (popup, notification, fullscreen),
     // not for contentscripts injected into regular web pages.
     // Contentscripts can't display error screens and would create hanging promises.
-    if (parsePortInfo(port).isMetaMaskUIPort) {
+    if (isMetaMaskUIPort) {
       // If we have a STATE_CORRUPTION_ERROR tell the user about it and offer to
       // restore from a backup, if we have one.
       if (isStateCorruptionError(error)) {
@@ -1583,7 +1637,7 @@ export function setupController(
     }
   };
 
-  connectWindowPostMessage = (remotePort) => {
+  connectWindowPostMessage = (remotePort, removeCriticalErrorListeners) => {
     if (metamaskBlockedPorts.includes(remotePort.name)) {
       return;
     }
@@ -1622,7 +1676,11 @@ export function setupController(
 
       // communication with popup
       controller.isClientOpen = true;
-      controller.setupTrustedCommunication(portStream, remotePort.sender);
+      controller.setupTrustedCommunication(
+        portStream,
+        remotePort.sender,
+        removeCriticalErrorListeners,
+      );
       trackAppOpened(processName);
 
       // lazily update the remote feature flags every time the UI is opened.
@@ -2315,6 +2373,23 @@ async function initBackground(backup) {
     }
     persistenceManager.cleanUpMostRecentRetrievedState();
 
+    // For testing: simulate initialization hang. Only when backup exists in
+    // IndexedDB and we're not already in the restore flow (backup param is
+    // null). Skip when backup param is non-null so vault recovery can complete.
+    if (
+      inTest &&
+      !backup &&
+      getManifestFlags().testing?.simulateBackgroundInitializationHang &&
+      inTestHasVault
+    ) {
+      log.info(
+        'Simulating initialization hang (simulateBackgroundInitializationHang flag is set, backup exists)',
+      );
+      await new Promise(() => {
+        // Intentionally never resolves to simulate a hang
+      });
+    }
+
     log.info('MetaMask initialization complete.');
     resolveInitialization();
   } catch (error) {
@@ -2322,9 +2397,76 @@ async function initBackground(backup) {
     rejectInitialization(error);
   }
 }
-if (!process.env.SKIP_BACKGROUND_INITIALIZATION) {
+async function startExtensionInitialization() {
+  if (process.env.SKIP_BACKGROUND_INITIALIZATION) {
+    return;
+  }
+
+  const restoreInProgress = await readCriticalErrorRestoreSession(browser);
+
+  // Fetch the backup once, shared by the restore path below and by
+  // the simulateBackground*Hang test flags (which need to know whether a
+  // backup already existed at startup, before onboarding can create one).
+  const testingFlags = inTest ? getManifestFlags().testing : undefined;
+  let backup = null;
+  if (
+    restoreInProgress ||
+    testingFlags?.simulateBackgroundStateSyncHang ||
+    testingFlags?.simulateBackgroundInitializationHang
+  ) {
+    await persistenceManager.open();
+    backup = await persistenceManager.getBackup().catch(() => null);
+  }
+
+  const backupHasVault = hasVault(backup);
+
+  if (
+    testingFlags?.simulateBackgroundStateSyncHang ||
+    testingFlags?.simulateBackgroundInitializationHang
+  ) {
+    inTestHasVault = backupHasVault;
+  }
+
+  if (restoreInProgress) {
+    await clearCriticalErrorRestoreSession(browser);
+    if (backupHasVault) {
+      if (inTest) {
+        inTestRestoreInProgress = true;
+      }
+      const handoffPayload = {
+        tabId: restoreInProgress.tabId,
+        tabUrl: restoreInProgress.tabUrl,
+      };
+      initBackground(backup);
+      try {
+        await isInitialized;
+      } catch (error) {
+        log.error('critical-error-restore: initialization failed', error);
+        return;
+      }
+
+      try {
+        controller.onboardingController.setFirstTimeFlowType(
+          FirstTimeFlowType.restore,
+        );
+      } catch (error) {
+        log.error(
+          'critical-error-restore: failed to set restore flow type',
+          error,
+        );
+      }
+
+      await handoffRestoringTabToExtension(platform, handoffPayload);
+      return;
+    }
+  }
+
   initBackground(null);
 }
+
+startExtensionInitialization().catch((error) => {
+  log.error('startExtensionInitialization failed', error);
+});
 
 if (inTest) {
   // listen for test messages from the background
