@@ -46,6 +46,8 @@ import { useEIP1559TxFees } from '../components/confirm/info/hooks/useEIP1559TxF
 import { useFeeCalculations } from '../components/confirm/info/hooks/useFeeCalculations';
 import { useCancelSpeedupGasState } from '../hooks/useCancelSpeedupGasState';
 import { useCancelSpeedupInitialGas } from '../hooks/useCancelSpeedupInitialGas';
+import { CancelSpeedupErrorToast } from '../components/cancel-speedup-toast/cancel-speedup-error-toast';
+import { useCancelSpeedupActions } from '../hooks/useCancelSpeedupActions';
 
 type EditGasButtonProps = {
   onClick: () => void;
@@ -250,8 +252,12 @@ type CancelSpeedupModalProps = {
   onClose: () => void;
   dataTestId?: string;
   effectiveTransaction: TransactionMeta;
-  cancelTransaction: () => void;
-  speedUpTransaction: () => void;
+  cancelTransaction: () => Promise<unknown>;
+  speedUpTransaction: () => Promise<unknown>;
+  submitTransaction: (
+    action: () => Promise<unknown>,
+    isCancel: boolean,
+  ) => Promise<void>;
 };
 
 const CancelSpeedupModal = ({
@@ -261,17 +267,14 @@ const CancelSpeedupModal = ({
   effectiveTransaction,
   cancelTransaction,
   speedUpTransaction,
+  submitTransaction,
 }: CancelSpeedupModalProps) => {
   const t = useI18nContext();
   const isCancel = mode === EditGasModes.cancel;
 
   const handleSubmit = () => {
-    if (isCancel) {
-      cancelTransaction();
-    } else {
-      speedUpTransaction();
-    }
-    onClose();
+    const action = isCancel ? cancelTransaction : speedUpTransaction;
+    submitTransaction(action, isCancel);
   };
 
   return (
@@ -307,12 +310,17 @@ type CancelSpeedupContentProps = {
   transaction: TransactionMeta;
   editGasMode: EditGasModes;
   onClose: () => void;
+  submitTransaction: (
+    action: () => Promise<unknown>,
+    isCancel: boolean,
+  ) => Promise<void>;
 };
 
 const CancelSpeedupContent = ({
   transaction,
   editGasMode,
   onClose,
+  submitTransaction,
 }: CancelSpeedupContentProps) => {
   const { currentModal } =
     useTransactionModalContext() as TransactionModalContextType;
@@ -350,6 +358,7 @@ const CancelSpeedupContent = ({
           effectiveTransaction={effectiveTransaction}
           cancelTransaction={cancelTransaction}
           speedUpTransaction={speedUpTransaction}
+          submitTransaction={submitTransaction}
         />
       </>
     </GasFeeModalContextProvider>
@@ -368,7 +377,20 @@ export const CancelSpeedup = ({
   const { currentModal, closeModal } =
     useTransactionModalContext() as TransactionModalContextType;
 
+  const onClose = () => closeModal(['cancelSpeedUpTransaction']);
+  const { error, clearError, submitTransaction } =
+    useCancelSpeedupActions(onClose);
+
   if (currentModal !== 'cancelSpeedUpTransaction') {
+    if (error) {
+      return (
+        <CancelSpeedupErrorToast
+          isCancel={error.isCancel}
+          errorMessage={error.message}
+          onClose={clearError}
+        />
+      );
+    }
     return null;
   }
 
@@ -376,7 +398,8 @@ export const CancelSpeedup = ({
     <CancelSpeedupContent
       transaction={transaction}
       editGasMode={editGasMode}
-      onClose={() => closeModal(['cancelSpeedUpTransaction'])}
+      onClose={onClose}
+      submitTransaction={submitTransaction}
     />
   );
 };
