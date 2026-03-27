@@ -4,7 +4,9 @@
       "hiddenAccountList": {},
       "pinnedAccountList": {}
     },
-    "AccountTracker": { "accountsByChainId": "object" },
+    "AccountTracker": {
+      "accountsByChainId": "object"
+    },
     "AccountTreeController": {
       "accountGroupsMetadata": "object",
       "accountWalletsMetadata": "object",
@@ -291,7 +293,11 @@
     },
     "SubjectMetadataController": { "subjectMetadata": "object" },
     "SubscriptionController": "object",
-    "TokenBalancesController": { "tokenBalances": "object" },
+    "TokenBalancesController": {
+      "tokenBalances": "object"
+    },
+    "AssetsController": "object",
+    "TokenListController": {},
     "TokenRatesController": { "marketData": "object" },
     "TokensController": {
       "allDetectedTokens": {},

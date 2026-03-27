@@ -9,6 +9,7 @@ import HeaderNavbar from '../../page-objects/pages/header-navbar';
 import HomePage from '../../page-objects/pages/home/homepage';
 import { switchToNetworkFromNetworkSelect } from '../../page-objects/flows/network.flow';
 import { mockSpotPrices } from '../tokens/utils/mocks';
+import { getMockAssetsPrice } from '../bridge/constants';
 import { login } from '../../page-objects/flows/login.flow';
 
 const infuraSepoliaUrl =
@@ -90,6 +91,9 @@ describe('Settings', function () {
         fixtures: new FixtureBuilderV2()
           .withShowNativeTokenAsMainBalanceDisabled()
           .withEnabledNetworks({ eip155: { '0x1': true } })
+          .withAssetsController({
+            assetsPrice: getMockAssetsPrice(1700),
+          })
           .build(),
         testSpecificMock: async (mockServer: MockttpServer) => {
           await mockPriceApi(mockServer);
@@ -116,6 +120,9 @@ describe('Settings', function () {
             preferences: { showFiatInTestnets: true, showTestNetworks: true },
           })
           .withEnabledNetworks({ eip155: { '0x1': true } })
+          .withAssetsController({
+            assetsPrice: getMockAssetsPrice(1700),
+          })
           .build(),
         title: this.test?.fullTitle(),
         testSpecificMock: async (mockServer: Mockttp) => {
@@ -160,6 +167,9 @@ describe('Settings', function () {
         fixtures: new FixtureBuilderV2()
           .withPreferencesController({
             preferences: { showFiatInTestnets: true },
+          })
+          .withAssetsController({
+            assetsPrice: getMockAssetsPrice(1700),
           })
           .build(),
         title: this.test?.fullTitle(),

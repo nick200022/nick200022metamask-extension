@@ -262,6 +262,7 @@ describe('Multiple Standard Dapp Connections', function () {
         fixtures: new FixtureBuilder()
           .withKeyringControllerAdditionalAccountVault()
           .withPreferencesController()
+          .withEnabledNetworks({ eip155: { '0x1': true } })
           .withAccountsControllerAdditionalAccountIdentities()
           .withPermissionControllerConnectedToTestDappWithTwoAccounts()
           .build(),
@@ -322,6 +323,7 @@ describe('Multiple Standard Dapp Connections', function () {
             // @ts-expect-error Type error is expected here since its being inferred as null
             value: SOLANA_PERMISSIONS,
           })
+          .withEnabledNetworks({ eip155: { '0x1': true } })
           .build(),
         title: this.test?.fullTitle(),
         dappOptions: { numberOfTestDapps: 1 },
@@ -377,6 +379,7 @@ describe('Multiple Standard Dapp Connections', function () {
         fixtures: new FixtureBuilder()
           .withKeyringControllerAdditionalAccountVault()
           .withPreferencesController()
+          .withEnabledNetworks({ eip155: { '0x1': true } })
           .withAccountsControllerAdditionalAccountIdentities()
           .withPermissionControllerConnectedToMultichainTestDapp({
             // @ts-expect-error Type error is expected here since its being inferred as null
@@ -456,6 +459,7 @@ describe('Multiple Standard Dapp Connections', function () {
             // @ts-expect-error Type error is expected here since its being inferred as null
             value: SOLANA_PERMISSIONS,
           })
+          .withEnabledNetworks({ eip155: { '0x1': true } })
           .build(),
         title: this.test?.fullTitle(),
         dappOptions: { numberOfTestDapps: 1 },
